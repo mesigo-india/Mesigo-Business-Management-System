@@ -1,0 +1,21 @@
+# Module completion
+
+A module is complete only when the schema, API, rules, and screens for that module are in place and tests cover the rules. A screen by itself is not completion.
+
+| Module | Schema | API | Screens | Tests | State |
+| --- | --- | --- | --- | --- | --- |
+| A Foundation | yes | yes | yes | API and a Chrome pass | Landed, with the gaps in DEVELOPMENT_PROGRESS.md |
+| J kernel | yes | yes | yes | API and a Chrome pass of post, reversal, and policies | Landed for manual journals only |
+| B Masters | no | no | no | no | Not started |
+| C CRM / sales | no | no | no | no | Not started |
+| D Purchase | no | no | no | no | Not started |
+| E Inventory | no | no | no | no | Not started |
+| F Quality | no | no | no | no | Not started |
+| G Export | no | no | no | no | Not started |
+| H Documents | no | no | no | no | Not started. English company profile PDF exists under A |
+| I Logistics | no | no | no | no | Not started |
+| J posting map | policies and journal kinds exist | every unapproved post returns 409 | policies page, no approve control | API refuses each policy key | Disabled on purpose. Not a finished posting module |
+| K Reports | no | no | no | no | Not started. Trial balance is part of the J kernel |
+| L Channels | — | — | — | — | Out of scope |
+
+Empty registration values do not block reading the company. That rule is tested. An inquiry document does not exist yet, so the "inquiry continues while registrations are empty" path is not exercised.

@@ -1,0 +1,45 @@
+{
+  "name": "@mesigo/backend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "seed": "tsx src/seed.ts",
+    "prisma:migrate": "prisma migrate dev --schema ../database/schema.prisma",
+    "prisma:deploy": "prisma migrate deploy --schema ../database/schema.prisma"
+  },
+  "dependencies": {
+    "@mesigo/shared": "0.1.0",
+    "@nestjs/common": "^11.0.12",
+    "@nestjs/core": "^11.0.12",
+    "@nestjs/platform-express": "^11.0.12",
+    "@prisma/client": "^6.6.0",
+    "@react-pdf/renderer": "^4.3.0",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "pino": "^9.6.0",
+    "react": "^18.3.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "^11.0.12",
+    "@types/cookie-parser": "^1.4.8",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.13.10",
+    "@types/react": "^18.3.18",
+    "@types/supertest": "^6.0.2",
+    "prisma": "^6.6.0",
+    "supertest": "^7.0.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.9"
+  },
+  "prisma": {
+    "schema": "../database/schema.prisma"
+  }
+}

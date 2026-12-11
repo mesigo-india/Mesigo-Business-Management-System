@@ -1,0 +1,18 @@
+# Local sketch only. Do not run this on the production VPS.
+# Do not attach Traefik, n8n, or ABSON. This file was not executed.
+# Pin a 16.x tag. Never use postgres:latest. Confirm the tag still exists before any future run.
+
+services:
+  postgres:
+    image: postgres:16.16
+    environment:
+      POSTGRES_USER: mesigo
+      POSTGRES_PASSWORD: set-a-local-password
+      POSTGRES_DB: mesigo
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - mesigo-data:/var/lib/postgresql/data
+
+volumes:
+  mesigo-data:

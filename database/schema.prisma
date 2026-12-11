@@ -1,0 +1,262 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider          = "postgresql"
+  url               = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+model Company {
+  id            String         @id @default(cuid())
+  legalName     String
+  city          String
+  state         String
+  country       String
+  addressLine   String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  registrations Registration[]
+  users         User[]
+  periods       FiscalPeriod[]
+  accounts      Account[]
+}
+
+model Registration {
+  id        String           @id @default(cuid())
+  companyId String
+  company   Company          @relation(fields: [companyId], references: [id])
+  kind      RegistrationKind
+  valueEnc  String?
+  updatedAt DateTime         @updatedAt
+
+  @@unique([companyId, kind])
+}
+
+model User {
+  id           String       @id @default(cuid())
+  companyId    String
+  company      Company      @relation(fields: [companyId], references: [id])
+  name         String
+  email        String       @unique
+  passwordHash String
+  language     String       @default("gu")
+  theme        String       @default("light")
+  active       Boolean      @default(true)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  roles        UserRole[]
+  sessions     Session[]
+  auditEvents  AuditEvent[]
+  fxCaptures   FxCapture[]
+}
+
+model Role {
+  id          String           @id @default(cuid())
+  code        String           @unique
+  nameGu      String
+  nameEn      String
+  users       UserRole[]
+  permissions RolePermission[]
+}
+
+model Permission {
+  id    String           @id @default(cuid())
+  code  String           @unique
+  roles RolePermission[]
+}
+
+model UserRole {
+  userId String
+  roleId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role   Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model AuditEvent {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id])
+  action     String
+  entityType String
+  entityId   String
+  summary    String
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model Currency {
+  code       String   @id
+  nameGu     String
+  nameEn     String
+  minorUnits Int      @default(2)
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+}
+
+model NumberSequence {
+  id           String   @id @default(cuid())
+  documentType String   @unique
+  prefix       String
+  nextNumber   Int
+  padding      Int      @default(4)
+  updatedAt    DateTime @updatedAt
+}
+
+model Account {
+  id         String       @id @default(cuid())
+  companyId  String
+  company    Company      @relation(fields: [companyId], references: [id])
+  group      AccountGroup
+  nameGu     String
+  nameEn     String
+  code       String?
+  reportTag  String?
+  active     Boolean      @default(true)
+  createdAt  DateTime     @default(now())
+  lines      JournalLine[]
+  bankLines  BankLine[]
+
+  @@unique([companyId, reportTag])
+}
+
+model FiscalPeriod {
+  id         String    @id @default(cuid())
+  companyId  String
+  company    Company   @relation(fields: [companyId], references: [id])
+  label      String
+  startsOn   DateTime?
+  endsOn     DateTime?
+  closed     Boolean   @default(false)
+  fyApproved Boolean   @default(false)
+  journals   Journal[]
+
+  @@unique([companyId, label])
+}
+
+model Journal {
+  id             String         @id @default(cuid())
+  number         String?        @unique
+  kind           JournalKind
+  status         JournalStatus  @default(DRAFT)
+  periodId       String
+  period         FiscalPeriod   @relation(fields: [periodId], references: [id])
+  memo           String
+  taxChoice      String?
+  postedAt       DateTime?
+  reversalOfId   String?        @unique
+  reversalOf     Journal?       @relation("Reversal", fields: [reversalOfId], references: [id])
+  reversedBy     Journal?       @relation("Reversal")
+  idempotencyKey String?        @unique
+  createdAt      DateTime       @default(now())
+  lines          JournalLine[]
+
+  @@index([status])
+}
+
+model JournalLine {
+  id           String     @id @default(cuid())
+  journalId    String
+  journal      Journal    @relation(fields: [journalId], references: [id], onDelete: Cascade)
+  accountId    String
+  account      Account    @relation(fields: [accountId], references: [id])
+  debit        Decimal    @db.Decimal(18, 2)
+  credit       Decimal    @db.Decimal(18, 2)
+  currencyCode String
+  fxCaptureId  String?
+  fxCapture    FxCapture? @relation(fields: [fxCaptureId], references: [id])
+  bankLine     BankLine?
+
+  @@index([journalId])
+  @@index([accountId])
+}
+
+model FxCapture {
+  id           String        @id @default(cuid())
+  currencyCode String
+  rate         Decimal       @db.Decimal(18, 8)
+  sourceName   String
+  capturedAt   DateTime
+  enteredAt    DateTime      @default(now())
+  enteredById  String
+  enteredBy    User          @relation(fields: [enteredById], references: [id])
+  lines        JournalLine[]
+}
+
+model BankLine {
+  id            String       @id @default(cuid())
+  accountId     String
+  account       Account      @relation(fields: [accountId], references: [id])
+  bookedOn      DateTime     @db.Date
+  description   String
+  amount        Decimal      @db.Decimal(18, 2)
+  currencyCode  String
+  journalLineId String?      @unique
+  journalLine   JournalLine? @relation(fields: [journalLineId], references: [id])
+  createdAt     DateTime     @default(now())
+}
+
+model PostingPolicy {
+  key      String  @id
+  approved Boolean @default(false)
+  noteGu   String
+  noteEn   String
+}
+
+enum RegistrationKind {
+  PAN
+  GSTIN
+  IEC
+  AD_CODE
+  LUT
+  INCORPORATION
+}
+
+enum AccountGroup {
+  ASSET
+  LIABILITY
+  EQUITY
+  INCOME
+  EXPENSE
+}
+
+enum JournalStatus {
+  DRAFT
+  POSTED
+}
+
+enum JournalKind {
+  MANUAL
+  SALE
+  PURCHASE
+  PAYMENT
+  LOGISTICS
+  TAX
+  FX_DIFFERENCE
+  VALUATION
+  PROFIT
+  OPENING
+  HSN
+}

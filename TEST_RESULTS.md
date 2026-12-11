@@ -1,0 +1,46 @@
+# Test results
+
+11 December 2026, 10:06 pm IST. Command: `npm test` from `/home/ubuntu/mesigo-erp`.
+
+| Package | Result |
+| --- | --- |
+| @mesigo/backend | 12 passed |
+| @mesigo/frontend | 2 passed |
+
+`npm run typecheck` passed for shared, backend, and frontend.
+
+## Backend cases
+
+- Refuses database names that are not dedicated to MESIGO.
+- Sets an httpOnly session cookie and does not return the token.
+- Keeps registration values out of responses, audits, and logs.
+- Blocks registration values and margin without permission.
+- Works while every registration value is empty.
+- Stores language and theme, and adds a currency without a rate.
+- Prints an English company profile without registration numbers.
+- Posts a balanced manual journal, rejects imbalance, and keeps the original on reversal.
+- Keeps unapproved posting disabled and does not invent a rate or a tax column.
+- Reads the trial balance from posted journals only.
+- Links a bank line without creating a second cash balance.
+- Rejects a closed period and redacts logger secrets.
+
+## Frontend cases
+
+- Gujarati and English message maps have the same keys.
+- Amounts stay numeric, and a timestamp formats in Asia/Kolkata (11 December 2026 and, after 20:00 UTC, 12 December 2026).
+
+## Chrome, same evening
+
+Not a committed Playwright suite. Headless Chrome against `http://127.0.0.1:5173`.
+
+- Gujarati login title, then English after the language control. Cookie session survived navigation.
+- Posted journal JR-0001 showed the immutability sentence, debit 100.50 and credit 100.50, and no delete button.
+- Reversal created JR-0002, left JR-0001 posted, and hid a second reversal.
+- Policies page listed every policy as No and offered no approve button.
+- Registration screen states that the value is masked.
+- Creating an account from the form stored Check account with an empty code.
+- Trade login: Journal, Ledger, and Users were absent from the nav. Opening `/ledger` showed "You do not have permission for this."
+
+## Not run
+
+Playwright in CI. Tests of modules B through K. A full pass of every foundation form (company save, user create, currency create, sequence edit) in the browser. Those APIs are covered by the backend file where the case exists. Currency create and company read are in the backend tests. User create and sequence edit were not given their own browser pass.

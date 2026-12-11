@@ -1,0 +1,299 @@
+import { z } from 'zod';
+
+export const LANGUAGES = ['gu', 'en'] as const;
+export const THEMES = ['light', 'dark'] as const;
+export const ROLE_CODES = ['admin', 'trade', 'accounts'] as const;
+export const REGISTRATION_KINDS = ['PAN', 'GSTIN', 'IEC', 'AD_CODE', 'LUT', 'INCORPORATION'] as const;
+export const ACCOUNT_GROUPS = ['ASSET', 'LIABILITY', 'EQUITY', 'INCOME', 'EXPENSE'] as const;
+export const JOURNAL_KINDS = [
+  'MANUAL',
+  'SALE',
+  'PURCHASE',
+  'PAYMENT',
+  'LOGISTICS',
+  'TAX',
+  'FX_DIFFERENCE',
+  'VALUATION',
+  'PROFIT',
+  'OPENING',
+  'HSN',
+] as const;
+export const TAX_CHOICES = ['LUT_WITHOUT_IGST', 'IGST_PAYABLE', 'TDS'] as const;
+
+export const PERMISSIONS = [
+  'company.read',
+  'company.write',
+  'registration.read',
+  'registration.write',
+  'users.read',
+  'users.write',
+  'roles.read',
+  'audit.read',
+  'currency.read',
+  'currency.write',
+  'sequence.read',
+  'sequence.write',
+  'margin.read',
+  'account.read',
+  'account.write',
+  'journal.read',
+  'journal.create',
+  'journal.post',
+  'journal.reverse',
+  'ledger.read',
+  'bank.read',
+  'bank.write',
+  'fx.read',
+  'fx.write',
+  'policy.read',
+] as const;
+
+export type Permission = (typeof PERMISSIONS)[number];
+export type RoleCode = (typeof ROLE_CODES)[number];
+
+const TRADE: Permission[] = ['company.read', 'currency.read', 'roles.read', 'policy.read'];
+const ACCOUNTS: Permission[] = [
+  'company.read',
+  'currency.read',
+  'roles.read',
+  'audit.read',
+  'sequence.read',
+  'account.read',
+  'account.write',
+  'journal.read',
+  'journal.create',
+  'journal.post',
+  'journal.reverse',
+  'ledger.read',
+  'bank.read',
+  'bank.write',
+  'fx.read',
+  'fx.write',
+  'policy.read',
+];
+
+export const ROLE_GRANTS: Record<RoleCode, readonly Permission[]> = {
+  admin: PERMISSIONS,
+  trade: TRADE,
+  accounts: ACCOUNTS,
+};
+
+export const POSTING_POLICY_KEYS = [
+  'GST',
+  'TDS',
+  'FX',
+  'VALUATION',
+  'PROFIT',
+  'OPENING',
+  'FY',
+  'HSN',
+  'SALE_INVOICE',
+  'PURCHASE_BILL',
+  'PAYMENT',
+  'LOGISTICS_COST',
+  'ACCOUNT_CODE',
+] as const;
+
+export type PostingPolicyKey = (typeof POSTING_POLICY_KEYS)[number];
+
+export const JOURNAL_KIND_POLICY: Partial<Record<(typeof JOURNAL_KINDS)[number], PostingPolicyKey>> = {
+  SALE: 'SALE_INVOICE',
+  PURCHASE: 'PURCHASE_BILL',
+  PAYMENT: 'PAYMENT',
+  LOGISTICS: 'LOGISTICS_COST',
+  TAX: 'GST',
+  FX_DIFFERENCE: 'FX',
+  VALUATION: 'VALUATION',
+  PROFIT: 'PROFIT',
+  OPENING: 'OPENING',
+  HSN: 'HSN',
+};
+
+export const moneyString = z.string().regex(/^(?:0|[1-9]\d*)(\.\d{1,2})?$/);
+export const rateString = z.string().regex(/^(?:0|[1-9]\d*)(\.\d{1,8})?$/);
+
+const passwordRule = z
+  .string()
+  .min(12)
+  .max(200)
+  .refine((value) => /[A-Za-z]/.test(value) && /\d/.test(value), 'letter and digit');
+
+export const loginSchema = z
+  .object({
+    email: z.string().email(),
+    password: z.string().min(1).max(200),
+  })
+  .strict();
+
+export const preferenceSchema = z
+  .object({
+    language: z.enum(LANGUAGES).optional(),
+    theme: z.enum(THEMES).optional(),
+  })
+  .strict();
+
+export const passwordChangeSchema = z
+  .object({
+    currentPassword: z.string().min(1).max(200),
+    newPassword: passwordRule,
+  })
+  .strict();
+
+export const companyPatchSchema = z
+  .object({
+    legalName: z.string().min(1).max(200).optional(),
+    city: z.string().min(1).max(80).optional(),
+    state: z.string().min(1).max(80).optional(),
+    country: z.string().min(1).max(80).optional(),
+    addressLine: z.string().max(300).nullable().optional(),
+  })
+  .strict();
+
+export const registrationPutSchema = z
+  .object({
+    value: z.string().max(64).nullable(),
+  })
+  .strict();
+
+export const userCreateSchema = z
+  .object({
+    name: z.string().min(1).max(120),
+    email: z.string().email(),
+    password: passwordRule,
+    roleCode: z.enum(ROLE_CODES),
+  })
+  .strict();
+
+export const userPatchSchema = z
+  .object({
+    active: z.boolean().optional(),
+    roleCode: z.enum(ROLE_CODES).optional(),
+  })
+  .strict();
+
+export const currencyCreateSchema = z
+  .object({
+    code: z.string().regex(/^[A-Z]{3}$/),
+    nameGu: z.string().min(1).max(80),
+    nameEn: z.string().min(1).max(80),
+    minorUnits: z.number().int().min(0).max(4).default(2),
+  })
+  .strict();
+
+export const currencyPatchSchema = z
+  .object({
+    active: z.boolean(),
+  })
+  .strict();
+
+export const sequencePatchSchema = z
+  .object({
+    prefix: z.string().min(1).max(12).regex(/^[A-Z0-9-]+$/).optional(),
+    padding: z.number().int().min(1).max(8).optional(),
+    nextNumber: z.number().int().min(1).max(99999999).optional(),
+  })
+  .strict();
+
+export const accountCreateSchema = z
+  .object({
+    group: z.enum(ACCOUNT_GROUPS),
+    nameGu: z.string().min(1).max(120),
+    nameEn: z.string().min(1).max(120),
+  })
+  .strict();
+
+export const journalLineSchema = z
+  .object({
+    accountId: z.string().min(1),
+    debit: moneyString,
+    credit: moneyString,
+    currencyCode: z.string().regex(/^[A-Z]{3}$/),
+    fxCaptureId: z.string().min(1).nullable().optional(),
+  })
+  .strict();
+
+export const journalCreateSchema = z
+  .object({
+    kind: z.enum(JOURNAL_KINDS),
+    memo: z.string().min(1).max(500),
+    taxChoice: z.enum(TAX_CHOICES).nullable().optional(),
+    lines: z.array(journalLineSchema).min(2).max(40),
+  })
+  .strict();
+
+export const journalPatchSchema = z
+  .object({
+    memo: z.string().min(1).max(500).optional(),
+    taxChoice: z.enum(TAX_CHOICES).nullable().optional(),
+    lines: z.array(journalLineSchema).min(2).max(40).optional(),
+  })
+  .strict();
+
+export const postSchema = z
+  .object({
+    idempotencyKey: z.string().min(8).max(80),
+  })
+  .strict();
+
+export const reverseSchema = z
+  .object({
+    reason: z.string().min(3).max(500),
+    idempotencyKey: z.string().min(8).max(80),
+  })
+  .strict();
+
+export const fxCaptureSchema = z
+  .object({
+    currencyCode: z.string().regex(/^[A-Z]{3}$/),
+    rate: rateString,
+    sourceName: z.string().min(1).max(120),
+    capturedAt: z.string().datetime(),
+  })
+  .strict();
+
+export const bankLineSchema = z
+  .object({
+    accountId: z.string().min(1),
+    bookedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    description: z.string().min(1).max(200),
+    amount: z.string().regex(/^-?(?:0|[1-9]\d*)(\.\d{1,2})?$/),
+    currencyCode: z.string().regex(/^[A-Z]{3}$/),
+  })
+  .strict();
+
+export const bankLinkSchema = z
+  .object({
+    journalLineId: z.string().min(1),
+  })
+  .strict();
+
+export const pageQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(25),
+});
+
+export function can(permissions: readonly string[], code: string): boolean {
+  return permissions.includes(code);
+}
+
+export function formatAmount(value: string): string {
+  const trimmed = value.trim();
+  const negative = trimmed.startsWith('-');
+  const raw = negative ? trimmed.slice(1) : trimmed;
+  const [whole, frac = ''] = raw.split('.');
+  const padded = (frac + '00').slice(0, 2);
+  return `${negative ? '-' : ''}${whole}.${padded}`;
+}
+
+export function assertMesigoDatabase(databaseUrl: string): string {
+  let name = '';
+  try {
+    name = decodeURIComponent(new URL(databaseUrl).pathname.replace(/^\//, '').split('?')[0] ?? '');
+  } catch {
+    throw new Error('DATABASE_URL is not a valid URL');
+  }
+  if (!/^mesigo(_[a-z0-9]+)?$/.test(name)) {
+    throw new Error('Refusing to open a database that is not dedicated to MESIGO');
+  }
+  return name;
+}

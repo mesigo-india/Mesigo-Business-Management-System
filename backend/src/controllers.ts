@@ -175,9 +175,9 @@ export class AuditController {
 
   @Get()
   @Require('audit.read')
-  list(@Query() query: unknown) {
+  list(@Req() req: RequestWithUser, @Query() query: unknown) {
     const page = pageQuerySchema.parse(query);
-    return this.audit.list(page.page, page.pageSize);
+    return this.audit.list(actor(req).companyId, page.page, page.pageSize);
   }
 }
 

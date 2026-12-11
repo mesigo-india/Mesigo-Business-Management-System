@@ -5,5 +5,6 @@ test('login smoke uses the system browser', async ({ page }) => {
   await page.getByLabel('ઇમેઇલ').fill('admin@mesigo.test');
   await page.getByLabel('ગુપ્ત શબ્દ').fill('Mesigo-Dev-Admin-1');
   await page.getByRole('button', { name: 'પ્રવેશ' }).click();
-  await expect(page.getByText('MESIGO')).toBeVisible();
+  await expect(page.getByRole('button', { name: /બહાર|Sign out/ })).toBeVisible();
+  await expect(page.getByRole('complementary').getByText('MESIGO')).toBeVisible();
 });

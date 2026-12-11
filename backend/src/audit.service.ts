@@ -23,10 +23,12 @@ export class AuditService {
     });
   }
 
-  async list(page: number, pageSize: number) {
+  async list(companyId: string, page: number, pageSize: number) {
+    const where = { OR: [{ actor: { companyId } }, { actorId: null }] };
     const [total, rows] = await this.prisma.$transaction([
-      this.prisma.auditEvent.count(),
+      this.prisma.auditEvent.count({ where }),
       this.prisma.auditEvent.findMany({
+        where,
         orderBy: { createdAt: 'desc' },
         skip: (page - 1) * pageSize,
         take: pageSize,

@@ -296,8 +296,8 @@ export class MastersService {
     return country;
   }
 
-  async rules() {
-    const items = await this.prisma.destinationRule.findMany({ include: { product: true, country: true } });
+  async rules(companyId: string) {
+    const items = await this.prisma.destinationRule.findMany({ where: { product: { companyId } }, include: { product: true, country: true } });
     return {
       items: items.map((rule) => ({
         id: rule.id,

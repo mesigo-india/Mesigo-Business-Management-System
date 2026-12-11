@@ -22,3 +22,5 @@ Cookies must be Secure and SameSite on HTTPS. Registration numbers stay out of g
 ## What this machine is running
 
 Development only. API `127.0.0.1:4100`. Web `127.0.0.1:5173`. Database `mesigo` on localhost. See `README.md` for the dummy users.
+
+On 11 December 2026 a local `pg_dump` of that dummy database restored into a throwaway database named `mesigo_qa_restore`. The restore counted 1 company, 3 users, and 3 journals. The throwaway database was dropped. That check did not use the production VPS and did not start `deploy/docker-compose.yml`.

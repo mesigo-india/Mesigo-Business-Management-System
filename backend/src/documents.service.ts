@@ -4,6 +4,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { AuditService } from './audit.service';
 import { AppError } from './errors';
+import { requireProduct } from './ownership';
 import { renderChecklistPreview } from './pdf';
 import { PrismaService } from './prisma.service';
 import type { AuthUser } from './types';
@@ -43,6 +44,7 @@ export class DocumentsService {
   }
 
   async createRule(actor: AuthUser, input: { name: string; productId?: string | null; countryId?: string | null; required: boolean }) {
+    if (input.productId) await requireProduct(this.prisma, actor.companyId, input.productId);
     const created = await this.prisma.documentRule.create({
       data: {
         companyId: actor.companyId,

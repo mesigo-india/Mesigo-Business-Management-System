@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 import { AuditService } from './audit.service';
 import { AppError } from './errors';
 import { allocateNumber } from './numbers';
+import { requireGoods, requireWarehouse } from './ownership';
 import { PrismaService } from './prisma.service';
 import type { AuthUser } from './types';
 
@@ -73,8 +74,8 @@ export class InventoryService {
     input: { warehouseId: string; productId: string; gradeId?: string | null; unitId: string; quantity: string; lotCode?: string; purchaseOrderId?: string | null; note: string },
   ) {
     const quantity = positive(input.quantity);
-    const warehouse = await this.prisma.warehouse.findFirst({ where: { id: input.warehouseId, companyId: actor.companyId, active: true } });
-    if (!warehouse) throw new AppError(404, 'NOT_FOUND', 'વેરહાઉસ મળ્યું નથી.', 'That warehouse was not found.');
+    const warehouse = await requireWarehouse(this.prisma, actor.companyId, input.warehouseId);
+    await requireGoods(this.prisma, actor.companyId, input);
     if (input.purchaseOrderId) {
       const order = await this.prisma.purchaseOrder.findFirst({ where: { id: input.purchaseOrderId, companyId: actor.companyId } });
       if (!order) throw new AppError(404, 'NOT_FOUND', 'ખરીદ ઓર્ડર મળ્યો નથી.', 'That purchase order was not found.');
@@ -116,6 +117,7 @@ export class InventoryService {
     const quantity = positive(input.quantity);
     const lot = await this.prisma.lot.findFirst({ where: { id: input.lotId, companyId: actor.companyId } });
     if (!lot) throw new AppError(404, 'NOT_FOUND', 'લોટ મળ્યો નથી.', 'That lot was not found.');
+    await requireWarehouse(this.prisma, actor.companyId, input.warehouseId);
     const held = await this.onHand(lot.id, input.warehouseId);
     if (held.minus(quantity).isNegative()) {
       throw new AppError(409, 'NEGATIVE_STOCK', 'જથ્થો શૂન્યથી નીચે જઈ શકે નહીં.', 'Quantity cannot go below zero.');
@@ -130,6 +132,11 @@ export class InventoryService {
     const quantity = positive(input.quantity);
     const lot = await this.prisma.lot.findFirst({ where: { id: input.lotId, companyId: actor.companyId } });
     if (!lot) throw new AppError(404, 'NOT_FOUND', 'લોટ મળ્યો નથી.', 'That lot was not found.');
+    await requireWarehouse(this.prisma, actor.companyId, input.warehouseId);
+    if (input.salesOrderId) {
+      const order = await this.prisma.salesOrder.findFirst({ where: { id: input.salesOrderId, companyId: actor.companyId } });
+      if (!order) throw new AppError(404, 'NOT_FOUND', 'Sales order મળ્યો નથી.', 'That sales order was not found.');
+    }
     const free = (await this.onHand(lot.id, input.warehouseId)).minus(await this.reserved(lot.id, input.warehouseId));
     if (free.minus(quantity).isNegative()) {
       throw new AppError(409, 'NEGATIVE_STOCK', 'અનામત માટે જથ્થો પૂરતો નથી.', 'There is not enough free quantity to reserve.');
@@ -162,6 +169,8 @@ export class InventoryService {
     const quantity = positive(input.quantity);
     const lot = await this.prisma.lot.findFirst({ where: { id: input.lotId, companyId: actor.companyId } });
     if (!lot) throw new AppError(404, 'NOT_FOUND', 'લોટ મળ્યો નથી.', 'That lot was not found.');
+    await requireWarehouse(this.prisma, actor.companyId, input.fromWarehouseId);
+    await requireWarehouse(this.prisma, actor.companyId, input.toWarehouseId);
     const held = await this.onHand(lot.id, input.fromWarehouseId);
     if (held.minus(quantity).isNegative()) {
       throw new AppError(409, 'NEGATIVE_STOCK', 'જથ્થો શૂન્યથી નીચે જઈ શકે નહીં.', 'Quantity cannot go below zero.');

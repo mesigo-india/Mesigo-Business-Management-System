@@ -5,6 +5,7 @@ import { AuditService } from './audit.service';
 import { AppError } from './errors';
 import { moneyText, parseMoney } from './money';
 import { allocateNumber } from './numbers';
+import { requireGoods } from './ownership';
 import { PrismaService } from './prisma.service';
 import type { AuthUser } from './types';
 
@@ -68,6 +69,7 @@ export class SalesService {
       where: { id: input.buyerPartyId, companyId: actor.companyId, roles: { some: { role: 'BUYER' } } },
     });
     if (!buyer) throw new AppError(404, 'NOT_FOUND', 'ખરીદદાર મળ્યો નથી.', 'That buyer was not found.');
+    for (const line of input.lines) await requireGoods(this.prisma, actor.companyId, line);
     const created = await this.prisma.$transaction(async (tx) => {
       const number = await allocateNumber(tx, 'inquiry');
       return tx.inquiry.create({
@@ -97,7 +99,7 @@ export class SalesService {
     if (!row.destinationCountryId) return { evaluated: false, items: [] as Array<{ id: string; note: string | null }> };
     const productIds = row.lines.map((line) => line.productId);
     const items = await this.prisma.destinationRule.findMany({
-      where: { countryId: row.destinationCountryId, productId: { in: productIds } },
+      where: { countryId: row.destinationCountryId, productId: { in: productIds }, product: { companyId } },
     });
     return { evaluated: true, items: items.map((rule) => ({ id: rule.id, note: rule.note })) };
   }
@@ -120,6 +122,7 @@ export class SalesService {
     input: { inquiryId: string; currencyCode: string; marginAmount?: string | null; note: string; lines: Array<LineInput & { price: string }>; costs: Array<{ label: string; amount: string }> },
   ) {
     const inquiry = await this.inquiry(actor.companyId, input.inquiryId);
+    for (const line of input.lines) await requireGoods(this.prisma, actor.companyId, line);
     const margin = input.marginAmount ? parseMoney(input.marginAmount) : null;
     const created = await this.prisma.$transaction(async (tx) => {
       const number = await allocateNumber(tx, 'quotation');
@@ -209,8 +212,10 @@ export class SalesService {
     return { items: items.map((row) => ({ id: row.id, number: row.number, supplyPath: row.supplyPath, incotermCode: row.incotermCode, currencyCode: row.currencyCode, ledgerPosted: false })) };
   }
 
-  async conversations(partyId: string) {
-    const items = await this.prisma.conversation.findMany({ where: { partyId }, orderBy: { createdAt: 'desc' } });
+  async conversations(companyId: string, partyId: string) {
+    const party = await this.prisma.party.findFirst({ where: { id: partyId, companyId } });
+    if (!party) throw new AppError(404, 'NOT_FOUND', 'પક્ષ મળ્યો નથી.', 'That party was not found.');
+    const items = await this.prisma.conversation.findMany({ where: { partyId: party.id }, orderBy: { createdAt: 'desc' } });
     return { items };
   }
 

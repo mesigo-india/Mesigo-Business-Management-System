@@ -230,7 +230,10 @@ export class AccountingService {
     const reversalId = await this.prisma.$transaction(async (tx) => {
       const existingKey = await tx.journal.findUnique({ where: { idempotencyKey } });
       if (existingKey) {
-        if (existingKey.reversalOfId === id) return existingKey.id;
+        if (existingKey.reversalOfId === id) {
+          const owned = await tx.journal.findFirst({ where: { id: existingKey.id, period: { companyId: actor.companyId } } });
+          if (owned) return owned.id;
+        }
         throw new AppError(409, 'IDEMPOTENCY', 'આ ચાવી બીજી નોંધ સાથે વપરાયેલ છે.', 'This key was already used for another journal.');
       }
       const original = await tx.journal.findFirst({ where: { id, period: { companyId: actor.companyId } }, include: journalInclude });

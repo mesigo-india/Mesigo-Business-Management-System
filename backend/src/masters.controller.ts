@@ -252,8 +252,8 @@ export class DestinationRuleController {
 
   @Get()
   @Require('master.read')
-  list() {
-    return this.masters.rules();
+  list(@Req() req: RequestWithUser) {
+    return this.masters.rules(actor(req).companyId);
   }
 
   @Post()

@@ -4,6 +4,7 @@ import { AuditService } from './audit.service';
 import { AppError } from './errors';
 import { moneyText } from './money';
 import { allocateNumber } from './numbers';
+import { requireGoods } from './ownership';
 import { PrismaService } from './prisma.service';
 import type { AuthUser } from './types';
 
@@ -61,6 +62,11 @@ export class PurchaseService {
   }
 
   async createNeed(actor: AuthUser, input: NeedInput) {
+    await requireGoods(this.prisma, actor.companyId, input);
+    if (input.salesOrderId) {
+      const order = await this.prisma.salesOrder.findFirst({ where: { id: input.salesOrderId, companyId: actor.companyId } });
+      if (!order) throw new AppError(404, 'NOT_FOUND', 'Sales order મળ્યો નથી.', 'That sales order was not found.');
+    }
     const created = await this.prisma.purchaseNeed.create({
       data: {
         companyId: actor.companyId,
@@ -115,6 +121,7 @@ export class PurchaseService {
   async createQuote(actor: AuthUser, input: QuoteInput) {
     await this.supplier(actor.companyId, input.supplierPartyId);
     await this.supplierTerm(input.paymentTermId, input.customTermNote);
+    await requireGoods(this.prisma, actor.companyId, input);
     const created = await this.prisma.supplierQuote.create({
       data: {
         companyId: actor.companyId,
@@ -208,6 +215,7 @@ export class PurchaseService {
     }
     const supplier = await this.supplier(actor.companyId, input.supplierPartyId);
     const term = await this.supplierTerm(input.paymentTermId, input.customTermNote);
+    await requireGoods(this.prisma, actor.companyId, input);
     if (input.salesOrderId) {
       const order = await this.prisma.salesOrder.findFirst({ where: { id: input.salesOrderId, companyId: actor.companyId } });
       if (!order) throw new AppError(404, 'NOT_FOUND', 'Sales order મળ્યો નથી.', 'That sales order was not found.');

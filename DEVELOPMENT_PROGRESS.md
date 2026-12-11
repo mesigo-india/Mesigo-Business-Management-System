@@ -4,7 +4,7 @@ Baseline file `mesigo-master-plan(2).md` was not found under the project store o
 
 Code lives at `/home/ubuntu/mesigo-erp`. It is not inside the Abson application tree. Nothing here was deployed to the VPS. ABSON source, databases, env, auth, n8n, Traefik, firewall, SSH, and existing containers were not changed.
 
-Last check: 11 December 2026, 10:41 pm IST. `npm test` — 28 passed (26 backend, 2 frontend). `npm run typecheck` passed. `npm run test:e2e` — 1 passed. That smoke is not part of `npm test` and is not the formal QA pass.
+Last check: 11 December 2026, 11:07 pm IST. `npm test` — 32 passed (30 backend, 2 frontend). `npm run typecheck` passed. `npm run test:e2e` — 3 passed. The formal QA pass is recorded in `FINAL_QA_REPORT.md`.
 
 ## Landed
 
@@ -24,7 +24,7 @@ Last check: 11 December 2026, 10:41 pm IST. `npm test` — 28 passed (26 backend
 
 ## Not landed
 
-- Formal QA has not started. `FINAL_QA_REPORT.md` stays empty until that pass.
+- Module L. Production deploy. Posting of unapproved policies. The open items are in `PENDING_BUSINESS_POLICIES.md` and `FINAL_QA_REPORT.md`.
 
 ## Local data
 
@@ -32,4 +32,4 @@ The development database `mesigo` on this machine has dummy rows from the seed p
 
 ## Next
 
-Formal QA across A–K. `FINAL_QA_REPORT.md` stays empty until that pass. Nothing in this repository is deployed.
+Nothing in this repository is deployed. A production go-live still needs the undecided policies, a MESIGO remote, and a host that is not this VM.

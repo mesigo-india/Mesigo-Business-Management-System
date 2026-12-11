@@ -119,8 +119,8 @@ export class ConversationController {
 
   @Get(':partyId')
   @Require('sales.read')
-  list(@Param('partyId') partyId: string) {
-    return this.sales.conversations(partyId);
+  list(@Req() req: RequestWithUser, @Param('partyId') partyId: string) {
+    return this.sales.conversations(actor(req).companyId, partyId);
   }
 
   @Post()

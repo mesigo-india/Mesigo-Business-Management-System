@@ -41,9 +41,30 @@ export const DEV_USERS = {
   accounts: 'accounts@mesigo.test',
 } as const;
 
+async function syncAccess(prisma: PrismaClient) {
+  await prisma.permission.createMany({ data: PERMISSIONS.map((code) => ({ code })), skipDuplicates: true });
+  const permissionRows = await prisma.permission.findMany();
+  const permissionId = new Map(permissionRows.map((row) => [row.code, row.id]));
+  for (const code of ROLE_CODES) {
+    const [nameGu, nameEn] = ROLE_NAMES[code];
+    const role = await prisma.role.upsert({
+      where: { code },
+      update: { nameGu, nameEn },
+      create: { code, nameGu, nameEn },
+    });
+    const held = new Set((await prisma.rolePermission.findMany({ where: { roleId: role.id } })).map((row) => row.permissionId));
+    const missing = ROLE_GRANTS[code]
+      .map((permission) => permissionId.get(permission))
+      .filter((id): id is string => Boolean(id) && !held.has(id as string))
+      .map((permissionId) => ({ roleId: role.id, permissionId }));
+    if (missing.length > 0) await prisma.rolePermission.createMany({ data: missing });
+  }
+}
+
 export async function seed(prisma: PrismaClient) {
   const existing = await prisma.company.findFirst();
   if (existing) {
+    await syncAccess(prisma);
     await ensureMasters(prisma, existing.id);
     return existing;
   }

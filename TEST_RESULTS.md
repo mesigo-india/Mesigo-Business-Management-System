@@ -4,7 +4,7 @@
 
 | Package | Result |
 | --- | --- |
-| @mesigo/backend | 21 passed |
+| @mesigo/backend | 22 passed |
 | @mesigo/frontend | 2 passed |
 
 `npm run typecheck` passed for shared, backend, and frontend.
@@ -53,6 +53,12 @@
 
 - An inward fail and a pre-export pass are two records. A later inward retest does not change the first result.
 - An inspection saves with `coaRequired` false and without a certificate file.
+
+## Export
+
+- A shipment for a UAE buyer starts with no GST choice. The Incoterm is copied from the sales order and the exporter is MESIGO.
+- Both `LUT_WITHOUT_IGST` and `IGST_PAYABLE` save with a null rate and a null amount.
+- Naming a special exporter and posting returns `POLICY_PENDING`. The journal count does not change.
 
 ## Frontend cases
 

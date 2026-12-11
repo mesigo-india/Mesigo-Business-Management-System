@@ -13,8 +13,20 @@ export class QualityService {
   ) {}
 
   async shipments(companyId: string) {
-    const items = await this.prisma.shipment.findMany({ where: { companyId }, orderBy: { createdAt: 'desc' } });
-    return { items: items.map((row) => ({ id: row.id, number: row.number, salesOrderId: row.salesOrderId })) };
+    const items = await this.prisma.shipment.findMany({ where: { companyId }, include: { exporter: true, company: true }, orderBy: { createdAt: 'desc' } });
+    return {
+      items: items.map((row) => ({
+        id: row.id,
+        number: row.number,
+        salesOrderId: row.salesOrderId,
+        incotermCode: row.incotermCode,
+        exporter: row.exporter ? { kind: 'PARTY' as const, partyId: row.exporter.id, name: row.exporter.name } : { kind: 'MESIGO' as const, name: row.company.legalName },
+        gstChoice: row.gstChoice,
+        gstRate: null,
+        gstAmount: null,
+        inferredFromBuyer: false,
+      })),
+    };
   }
 
   async createShipment(actor: AuthUser, salesOrderId: string) {
@@ -22,10 +34,20 @@ export class QualityService {
     if (!order) throw new AppError(404, 'NOT_FOUND', 'Sales order મળ્યો નથી.', 'That sales order was not found.');
     const created = await this.prisma.$transaction(async (tx) => {
       const number = await allocateNumber(tx, 'shipment');
-      return tx.shipment.create({ data: { companyId: actor.companyId, number, salesOrderId: order.id } });
+      return tx.shipment.create({ data: { companyId: actor.companyId, number, salesOrderId: order.id, incotermCode: order.incotermCode, exporterPartyId: null, gstChoice: null } });
     });
     await this.audit.append(this.prisma, { actorId: actor.id, action: 'shipment.create', entityType: 'shipment', entityId: created.id, summary: created.number });
-    return { id: created.id, number: created.number, salesOrderId: created.salesOrderId };
+    return {
+      id: created.id,
+      number: created.number,
+      salesOrderId: created.salesOrderId,
+      incotermCode: created.incotermCode,
+      exporter: { kind: 'MESIGO' as const },
+      gstChoice: null,
+      gstRate: null,
+      gstAmount: null,
+      inferredFromBuyer: false,
+    };
   }
 
   async inspections(companyId: string) {

@@ -63,12 +63,14 @@ export const PERMISSIONS = [
   'inventory.write',
   'quality.read',
   'quality.write',
+  'export.read',
+  'export.write',
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
 export type RoleCode = (typeof ROLE_CODES)[number];
 
-const TRADE: Permission[] = ['company.read', 'currency.read', 'roles.read', 'policy.read', 'master.read', 'sales.read', 'sales.write', 'purchase.read', 'purchase.write', 'inventory.read', 'inventory.write', 'quality.read', 'quality.write'];
+const TRADE: Permission[] = ['company.read', 'currency.read', 'roles.read', 'policy.read', 'master.read', 'sales.read', 'sales.write', 'purchase.read', 'purchase.write', 'inventory.read', 'inventory.write', 'quality.read', 'quality.write', 'export.read', 'export.write'];
 const ACCOUNTS: Permission[] = [
   'company.read',
   'currency.read',
@@ -92,6 +94,7 @@ const ACCOUNTS: Permission[] = [
   'purchase.read',
   'inventory.read',
   'quality.read',
+  'export.read',
 ];
 
 export const ROLE_GRANTS: Record<RoleCode, readonly Permission[]> = {
@@ -473,6 +476,13 @@ export const purchaseOrderSchema = z
 export const purchaseBillSchema = z.object({ purchaseOrderId: z.string().min(1), note: z.string().min(1).max(500) }).strict();
 
 export const shipmentCreateSchema = z.object({ salesOrderId: z.string().min(1) }).strict();
+
+export const shipmentPatchSchema = z
+  .object({
+    exporterPartyId: z.string().min(1).nullable(),
+    gstChoice: z.enum(['LUT_WITHOUT_IGST', 'IGST_PAYABLE']),
+  })
+  .strict();
 
 export const inspectionSchema = z
   .object({

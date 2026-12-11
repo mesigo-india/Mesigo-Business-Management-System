@@ -62,6 +62,7 @@ import { StockController } from './inventory.controller';
 import { InventoryService } from './inventory.service';
 import { InspectionController, ShipmentController } from './quality.controller';
 import { QualityService } from './quality.service';
+import { ExportService } from './export.service';
 import { AuthGuard, PermissionGuard } from './guards';
 import { PdfService } from './pdf.service';
 import { PrismaService } from './prisma.service';
@@ -127,6 +128,7 @@ import { PrismaService } from './prisma.service';
     PurchaseService,
     InventoryService,
     QualityService,
+    ExportService,
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_GUARD, useClass: PermissionGuard },
   ],

@@ -24,6 +24,21 @@ import {
   UserController,
 } from './controllers';
 import { FoundationService } from './foundation.service';
+import {
+  CountryController,
+  DestinationRuleController,
+  GradeController,
+  IncotermController,
+  PackController,
+  PartyController,
+  PaymentTermController,
+  ProductController,
+  SearchController,
+  UnitController,
+  VarietyController,
+  WarehouseController,
+} from './masters.controller';
+import { MastersService } from './masters.service';
 import { AuthGuard, PermissionGuard } from './guards';
 import { PdfService } from './pdf.service';
 import { PrismaService } from './prisma.service';
@@ -48,6 +63,18 @@ import { PrismaService } from './prisma.service';
     BankController,
     PolicyController,
     PostingController,
+    PartyController,
+    ProductController,
+    GradeController,
+    VarietyController,
+    UnitController,
+    PackController,
+    WarehouseController,
+    PaymentTermController,
+    IncotermController,
+    CountryController,
+    DestinationRuleController,
+    SearchController,
   ],
   providers: [
     PrismaService,
@@ -56,6 +83,7 @@ import { PrismaService } from './prisma.service';
     FoundationService,
     AccountingService,
     PdfService,
+    MastersService,
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_GUARD, useClass: PermissionGuard },
   ],

@@ -13,6 +13,20 @@ import {
   PoliciesPage,
 } from './pages/accounting';
 import {
+  CountriesPage,
+  GradesPage,
+  IncotermsPage,
+  PacksPage,
+  PartiesPage,
+  PartyDetailPage,
+  ProductsPage,
+  RulesPage,
+  TermsPage,
+  UnitsPage,
+  VarietiesPage,
+  WarehousesPage,
+} from './pages/masters';
+import {
   AuditPage,
   CompanyPage,
   CurrenciesPage,
@@ -64,6 +78,18 @@ export function App() {
           <Route path="/sequences" element={<SequencesPage />} />
           <Route path="/audit" element={<AuditPage />} />
           <Route path="/preferences" element={<PreferencesPage />} />
+          <Route path="/parties" element={<PartiesPage />} />
+          <Route path="/parties/:id" element={<PartyDetailPage />} />
+          <Route path="/products" element={<ProductsPage />} />
+          <Route path="/grades" element={<GradesPage />} />
+          <Route path="/varieties" element={<VarietiesPage />} />
+          <Route path="/units" element={<UnitsPage />} />
+          <Route path="/packs" element={<PacksPage />} />
+          <Route path="/warehouses" element={<WarehousesPage />} />
+          <Route path="/terms" element={<TermsPage />} />
+          <Route path="/incoterms" element={<IncotermsPage />} />
+          <Route path="/countries" element={<CountriesPage />} />
+          <Route path="/rules" element={<RulesPage />} />
           <Route path="/accounts" element={<AccountsPage />} />
           <Route path="/journals" element={<JournalsPage />} />
           <Route path="/journals/new" element={<JournalCreatePage />} />

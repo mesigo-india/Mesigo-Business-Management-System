@@ -4,18 +4,19 @@ Baseline file `mesigo-master-plan(2).md` was not found under the project store o
 
 Code lives at `/home/ubuntu/mesigo-erp`. It is not inside the Abson application tree. Nothing here was deployed to the VPS. ABSON source, databases, env, auth, n8n, Traefik, firewall, SSH, and existing containers were not changed.
 
-Last check: 11 December 2026, 10:12 pm IST. `npm test` — 15 passed (13 backend, 2 frontend). `npm run typecheck` passed.
+Last check: 11 December 2026, 10:17 pm IST. `npm test` — 19 passed (17 backend, 2 frontend). `npm run typecheck` passed.
 
 ## Landed
 
 - Module A, foundation: company, masked registrations, users, three roles, audit, currencies, internal number series, language and theme, httpOnly session, English company profile PDF. An administrator can set another user's password. The login limit is stored in the database.
 - Module J kernel: account groups with empty codes, one unassigned period, manual journals, post, reversal, trial balance from posted lines only, human-entered FX notes, bank statement lines, posting policies locked off.
+- Module B, masters: one party with many roles, seven products with Fresh Onion and Dehydrated Onion separate, BR Ajmeri and Selam grades, dynamic units, packs, varieties, three warehouse kinds, confirmed payment-term names, Incoterms 2020 with no default, countries, and destination rules that may be empty. Supplier source does not create a tax category. HSN cannot be stored. Deactivate is soft. The sidebar can narrow to 64px. The command palette searches parties and products.
 
 ## Not landed
 
-- Modules B, C, D, E, F, G, H, I, and K are not started.
+- Modules C, D, E, F, G, H, I, and K are not started.
 - J posting for invoices, bills, payments, logistics, tax, FX difference, valuation, profit, opening balances, and HSN is refused with `POLICY_PENDING`. That refusal is in place. The documents those postings would come from are not built.
-- Sidebar does not collapse to 64px. Command palette searches pages, not parties or products.
+- Command palette also still lists pages. It does not search orders yet, because those documents are not built.
 - PDF text uses Times-Roman. A Gujarati-capable font is not embedded yet.
 - Playwright is not in the repository yet. One Chrome pass on 11 December 2026 covered login, language, a posted journal, reversal, policies, registration masking, account create, and the trade role's ledger refusal.
 - Formal QA has not started.
@@ -26,4 +27,4 @@ The development database `mesigo` on this machine has dummy rows from the seed p
 
 ## Next
 
-Module B, masters: one party with many roles, products including Fresh Onion and Dehydrated Onion as separate items, grades, varieties, units, packs, warehouses (own, third party, port), confirmed payment-term names, Incoterms 2020, countries, and empty destination rules. No tax category inferred from a supplier source. Soft deactivate only.
+Module C, sales: inquiry, comparison, quotation with a separate margin, proforma, sales order with a chosen Incoterm, and a supply plan of stock, purchase, or both. No currency conversion. A missing destination does not evaluate rules. Skipping a step stays blocked.

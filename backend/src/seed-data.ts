@@ -1,5 +1,5 @@
 import { PrismaClient, type RegistrationKind } from '@prisma/client';
-import { PERMISSIONS, POSTING_POLICY_KEYS, REGISTRATION_KINDS, ROLE_GRANTS, ROLE_CODES } from '@mesigo/shared';
+import { BUYER_TERM_CODES, INCOTERMS_2020, PERMISSIONS, POSTING_POLICY_KEYS, REGISTRATION_KINDS, ROLE_GRANTS, ROLE_CODES, SUPPLIER_TERM_CODES } from '@mesigo/shared';
 import { hashPassword } from './crypto';
 
 const ROLE_NAMES = {
@@ -43,7 +43,10 @@ export const DEV_USERS = {
 
 export async function seed(prisma: PrismaClient) {
   const existing = await prisma.company.findFirst();
-  if (existing) return existing;
+  if (existing) {
+    await ensureMasters(prisma, existing.id);
+    return existing;
+  }
   const passwords = devPasswords();
   await prisma.permission.createMany({ data: PERMISSIONS.map((code) => ({ code })) });
   const permissionRows = await prisma.permission.findMany();
@@ -140,5 +143,63 @@ export async function seed(prisma: PrismaClient) {
       noteEn: POLICIES[key][1],
     })),
   });
+  await ensureMasters(prisma, company.id);
   return company;
+}
+
+async function ensureMasters(prisma: PrismaClient, companyId: string) {
+  if ((await prisma.product.count({ where: { companyId } })) > 0) return;
+  const products = [
+    ['Cumin Seeds', 'જીરું'],
+    ['Fresh Onion', 'તાજું ડુંગળી'],
+    ['Dehydrated Onion', 'સૂકું ડુંગળી'],
+    ['Dehydrated Garlic', 'સૂકું લસણ'],
+    ['Potatoes', 'બટાકા'],
+    ['Turmeric Powder', 'હળદર પાવડર'],
+    ['Kabuli Chana', 'કાબુલી ચણા'],
+  ] as const;
+  const productId = new Map<string, string>();
+  for (const [nameEn, nameGu] of products) {
+    const product = await prisma.product.create({ data: { companyId, nameEn, nameGu, hsn: null } });
+    productId.set(nameEn, product.id);
+  }
+  await prisma.grade.createMany({
+    data: [
+      { productId: productId.get('Cumin Seeds') as string, name: 'BR Ajmeri' },
+      { productId: productId.get('Turmeric Powder') as string, name: 'Selam' },
+    ],
+  });
+  const buyerTerms: Record<(typeof BUYER_TERM_CODES)[number], [string, string]> = {
+    ADVANCE: ['Advance', 'અગાઉથી ચુકવણી'],
+    PARTIAL_ADVANCE: ['Partial Advance', 'આંશિક અગાઉથી'],
+    LC: ['LC', 'બેંક દ્વારા ચુકવણી'],
+    DP: ['DP', 'દસ્તાવેજ સામે ચુકવણી'],
+    DA: ['DA', 'સ્વીકાર સામે દસ્તાવેજ'],
+    CREDIT: ['Credit', 'ઉધાર'],
+    CUSTOM: ['Custom', 'મુક્ત વર્ણન'],
+  };
+  const supplierTerms: Record<(typeof SUPPLIER_TERM_CODES)[number], [string, string]> = {
+    ADVANCE: ['Advance', 'અગાઉથી ચુકવણી'],
+    PARTIAL_PAYMENT: ['Partial Payment', 'આંશિક ચુકવણી'],
+    AFTER_DELIVERY: ['After Delivery', 'પહોંચ પછી'],
+    CREDIT: ['Credit', 'ઉધાર'],
+    CUSTOM: ['Custom', 'મુક્ત વર્ણન'],
+  };
+  if ((await prisma.paymentTerm.count()) > 0) return;
+  await prisma.paymentTerm.createMany({
+    data: [
+      ...BUYER_TERM_CODES.map((code) => ({ audience: 'BUYER' as const, code, nameEn: buyerTerms[code][0], nameGu: buyerTerms[code][1] })),
+      ...SUPPLIER_TERM_CODES.map((code) => ({ audience: 'SUPPLIER' as const, code, nameEn: supplierTerms[code][0], nameGu: supplierTerms[code][1] })),
+    ],
+  });
+  await prisma.incoterm.createMany({
+    data: INCOTERMS_2020.map((code) => ({ code, nameEn: `Incoterms 2020 ${code}` })),
+  });
+  await prisma.country.createMany({
+    data: [
+      { nameEn: 'United Arab Emirates', nameGu: 'યુનાઇટેડ આરબ અમીરાત', marketGroup: 'UAE' },
+      { nameEn: 'Germany', nameGu: 'જર્મની', marketGroup: 'EUROPE' },
+      { nameEn: 'Netherlands', nameGu: 'નેધરલેન્ડ', marketGroup: 'EUROPE' },
+    ],
+  });
 }

@@ -19,6 +19,13 @@ export const JOURNAL_KINDS = [
   'HSN',
 ] as const;
 export const TAX_CHOICES = ['LUT_WITHOUT_IGST', 'IGST_PAYABLE', 'TDS'] as const;
+export const PARTY_ROLES = ['BUYER', 'SUPPLIER', 'FORWARDER', 'CHA', 'SHIPPING_LINE'] as const;
+export const SUPPLIER_SOURCES = ['FARMER', 'PRODUCER', 'PROCESSOR', 'WHOLESALER', 'OTHER'] as const;
+export const BUYER_KINDS = ['IMPORTER', 'DISTRIBUTOR', 'WHOLESALER', 'SUPERMARKET', 'LARGE_BUYER'] as const;
+export const WAREHOUSE_KINDS = ['OWN', 'THIRD_PARTY', 'PORT'] as const;
+export const INCOTERMS_2020 = ['EXW', 'FCA', 'FAS', 'FOB', 'CFR', 'CIF', 'CPT', 'CIP', 'DAP', 'DPU', 'DDP'] as const;
+export const BUYER_TERM_CODES = ['ADVANCE', 'PARTIAL_ADVANCE', 'LC', 'DP', 'DA', 'CREDIT', 'CUSTOM'] as const;
+export const SUPPLIER_TERM_CODES = ['ADVANCE', 'PARTIAL_PAYMENT', 'AFTER_DELIVERY', 'CREDIT', 'CUSTOM'] as const;
 
 export const PERMISSIONS = [
   'company.read',
@@ -46,12 +53,14 @@ export const PERMISSIONS = [
   'fx.read',
   'fx.write',
   'policy.read',
+  'master.read',
+  'master.write',
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
 export type RoleCode = (typeof ROLE_CODES)[number];
 
-const TRADE: Permission[] = ['company.read', 'currency.read', 'roles.read', 'policy.read'];
+const TRADE: Permission[] = ['company.read', 'currency.read', 'roles.read', 'policy.read', 'master.read'];
 const ACCOUNTS: Permission[] = [
   'company.read',
   'currency.read',
@@ -70,6 +79,7 @@ const ACCOUNTS: Permission[] = [
   'fx.read',
   'fx.write',
   'policy.read',
+  'master.read',
 ];
 
 export const ROLE_GRANTS: Record<RoleCode, readonly Permission[]> = {
@@ -270,6 +280,82 @@ export const bankLineSchema = z
 export const bankLinkSchema = z
   .object({
     journalLineId: z.string().min(1),
+  })
+  .strict();
+
+export const partyCreateSchema = z
+  .object({
+    name: z.string().min(1).max(160),
+    roles: z.array(z.enum(PARTY_ROLES)).min(1),
+    supplierSource: z.enum(SUPPLIER_SOURCES).nullable().optional(),
+    buyerKind: z.enum(BUYER_KINDS).nullable().optional(),
+  })
+  .strict();
+
+export const partyPatchSchema = z
+  .object({
+    name: z.string().min(1).max(160).optional(),
+    roles: z.array(z.enum(PARTY_ROLES)).min(1).optional(),
+    supplierSource: z.enum(SUPPLIER_SOURCES).nullable().optional(),
+    buyerKind: z.enum(BUYER_KINDS).nullable().optional(),
+    active: z.boolean().optional(),
+  })
+  .strict();
+
+export const contactSchema = z
+  .object({
+    name: z.string().min(1).max(120),
+    phone: z.string().max(40).nullable().optional(),
+    email: z.string().email().nullable().optional(),
+  })
+  .strict();
+
+export const addressSchema = z
+  .object({
+    line: z.string().min(1).max(240),
+    city: z.string().max(80).nullable().optional(),
+    countryId: z.string().min(1).nullable().optional(),
+  })
+  .strict();
+
+export const productCreateSchema = z
+  .object({
+    nameEn: z.string().min(1).max(120),
+    nameGu: z.string().min(1).max(120),
+  })
+  .strict();
+
+export const namedActiveSchema = z
+  .object({
+    name: z.string().min(1).max(80),
+  })
+  .strict();
+
+export const gradeCreateSchema = namedActiveSchema.extend({ productId: z.string().min(1) }).strict();
+export const varietyCreateSchema = gradeCreateSchema;
+
+export const warehouseCreateSchema = z
+  .object({
+    name: z.string().min(1).max(120),
+    kind: z.enum(WAREHOUSE_KINDS),
+  })
+  .strict();
+
+export const activePatchSchema = z.object({ active: z.boolean() }).strict();
+
+export const countryCreateSchema = z
+  .object({
+    nameEn: z.string().min(1).max(80),
+    nameGu: z.string().min(1).max(80),
+    marketGroup: z.string().min(1).max(40),
+  })
+  .strict();
+
+export const destinationRuleSchema = z
+  .object({
+    productId: z.string().min(1),
+    countryId: z.string().min(1),
+    note: z.string().max(240).nullable().optional(),
   })
   .strict();
 

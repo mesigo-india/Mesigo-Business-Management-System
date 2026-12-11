@@ -1,4 +1,5 @@
 import * as Dialog from '@radix-ui/react-dialog';
+import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { api } from './api';
@@ -7,7 +8,8 @@ import { useI18n } from './i18n';
 import type { MessageKey } from './i18n/messages';
 import { Button } from './ui';
 
-type NavItem = { to: string; label: MessageKey; section: 'foundation' | 'accounting'; permission?: string };
+type Section = 'foundation' | 'masters' | 'accounting';
+type NavItem = { to: string; label: MessageKey; section: Section; permission?: string };
 
 const NAV: NavItem[] = [
   { to: '/', label: 'nav.dashboard', section: 'foundation' },
@@ -19,6 +21,17 @@ const NAV: NavItem[] = [
   { to: '/sequences', label: 'nav.sequences', section: 'foundation', permission: 'sequence.read' },
   { to: '/audit', label: 'nav.audit', section: 'foundation', permission: 'audit.read' },
   { to: '/preferences', label: 'nav.preferences', section: 'foundation' },
+  { to: '/parties', label: 'nav.parties', section: 'masters', permission: 'master.read' },
+  { to: '/products', label: 'nav.products', section: 'masters', permission: 'master.read' },
+  { to: '/grades', label: 'nav.grades', section: 'masters', permission: 'master.read' },
+  { to: '/varieties', label: 'nav.varieties', section: 'masters', permission: 'master.read' },
+  { to: '/units', label: 'nav.units', section: 'masters', permission: 'master.read' },
+  { to: '/packs', label: 'nav.packs', section: 'masters', permission: 'master.read' },
+  { to: '/warehouses', label: 'nav.warehouses', section: 'masters', permission: 'master.read' },
+  { to: '/terms', label: 'nav.terms', section: 'masters', permission: 'master.read' },
+  { to: '/incoterms', label: 'nav.incoterms', section: 'masters', permission: 'master.read' },
+  { to: '/countries', label: 'nav.countries', section: 'masters', permission: 'master.read' },
+  { to: '/rules', label: 'nav.rules', section: 'masters', permission: 'master.read' },
   { to: '/accounts', label: 'nav.accounts', section: 'accounting', permission: 'account.read' },
   { to: '/journals', label: 'nav.journals', section: 'accounting', permission: 'journal.read' },
   { to: '/ledger', label: 'nav.ledger', section: 'accounting', permission: 'ledger.read' },
@@ -32,6 +45,7 @@ export function Shell() {
   const { user, can, setUser } = useAuth();
   const navigate = useNavigate();
   const [openNav, setOpenNav] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('mesigo.sidebar') === '64');
   const [palette, setPalette] = useState(false);
   const [query, setQuery] = useState('');
   const items = NAV.filter((item) => !item.permission || can(item.permission));
@@ -39,6 +53,11 @@ export function Shell() {
     const needle = query.trim().toLowerCase();
     return items.filter((item) => t(item.label).toLowerCase().includes(needle));
   }, [items, query, t]);
+  const search = useQuery({
+    queryKey: ['search', query],
+    enabled: palette && query.trim().length > 0 && can('master.read'),
+    queryFn: () => api<{ parties: Array<{ id: string; name: string }>; products: Array<{ id: string; nameEn: string; nameGu: string }> }>(`/api/v1/search?q=${encodeURIComponent(query.trim())}`),
+  });
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -74,16 +93,23 @@ export function Shell() {
     navigate(to);
   }
 
-  const sidebar = (
-    <aside className="flex h-full w-60 flex-col border-r border-line bg-surface">
+  function toggleSidebar() {
+    setCollapsed((current) => {
+      localStorage.setItem('mesigo.sidebar', current ? '240' : '64');
+      return !current;
+    });
+  }
+
+  const sidebar = (narrow: boolean) => (
+    <aside className={`flex h-full flex-col border-r border-line bg-surface ${narrow ? 'w-16' : 'w-60'}`}>
       <div className="border-b border-line px-4 py-5">
         <p className="text-lg font-semibold">MESIGO</p>
         <p className="text-xs text-muted">Ahmedabad</p>
       </div>
       <nav className="flex-1 overflow-y-auto px-2 py-4">
-        {(['foundation', 'accounting'] as const).map((section) => (
+        {(['foundation', 'masters', 'accounting'] as const).map((section) => (
           <div key={section} className="mb-4">
-            <p className="px-2 pb-2 text-xs text-muted">{t(section === 'foundation' ? 'nav.foundation' : 'nav.accounting')}</p>
+            {narrow ? null : <p className="px-2 pb-2 text-xs text-muted">{t(`nav.${section}` as MessageKey)}</p>}
             {items
               .filter((item) => item.section === section)
               .map((item) => (
@@ -93,24 +119,30 @@ export function Shell() {
                   end={item.to === '/'}
                   onClick={() => setOpenNav(false)}
                   className={({ isActive }) =>
-                    `mb-1 block rounded-control border-l-2 px-3 py-2 text-sm ${isActive ? 'border-accent bg-paper font-medium' : 'border-transparent'}`
+                    `mb-1 block rounded-control border-l-2 px-3 py-2 text-sm ${narrow ? 'truncate text-center' : ''} ${isActive ? 'border-accent bg-paper font-medium' : 'border-transparent'}`
                   }
+                  title={t(item.label)}
                 >
-                  {t(item.label)}
+                  {narrow ? t(item.label).slice(0, 1) : t(item.label)}
                 </NavLink>
               ))}
           </div>
         ))}
       </nav>
+      <div className="border-t border-line p-2">
+        <button className="w-full rounded-control px-2 py-2 text-sm text-muted" onClick={toggleSidebar}>
+          {narrow ? t('shell.expand') : t('shell.collapse')}
+        </button>
+      </div>
     </aside>
   );
 
   return (
     <div className="min-h-screen bg-paper text-ink">
       <div className="md:hidden">{openNav ? <div className="fixed inset-0 z-30 bg-ink/40" onClick={() => setOpenNav(false)} /> : null}</div>
-      <div className={`fixed inset-y-0 left-0 z-40 md:hidden ${openNav ? 'block' : 'hidden'}`}>{sidebar}</div>
-      <div className="hidden md:fixed md:inset-y-0 md:flex">{sidebar}</div>
-      <div className="md:pl-60">
+      <div className={`fixed inset-y-0 left-0 z-40 md:hidden ${openNav ? 'block' : 'hidden'}`}>{sidebar(false)}</div>
+      <div className="hidden md:fixed md:inset-y-0 md:flex">{sidebar(collapsed)}</div>
+      <div className={collapsed ? 'md:pl-16' : 'md:pl-60'}>
         <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-paper px-4 py-3">
           <Button variant="quiet" className="md:hidden" onClick={() => setOpenNav(true)}>
             {t('shell.menu')}
@@ -155,6 +187,18 @@ export function Shell() {
               className="w-full rounded-control border border-line bg-paper px-3 py-2"
             />
             <ul className="mt-3 max-h-80 overflow-auto">
+              {search.data?.parties.map((party) => (
+                <li key={party.id}>
+                  <button className="w-full rounded-control px-3 py-2 text-left hover:bg-paper" onClick={() => go(`/parties/${party.id}`)}>{party.name}</button>
+                </li>
+              ))}
+              {search.data?.products.map((product) => (
+                <li key={product.id}>
+                  <button className="w-full rounded-control px-3 py-2 text-left hover:bg-paper" onClick={() => go('/products')}>
+                    {language === 'gu' ? product.nameGu : product.nameEn}
+                  </button>
+                </li>
+              ))}
               {found.map((item) => (
                 <li key={item.to}>
                   <button className="w-full rounded-control px-3 py-2 text-left hover:bg-paper" onClick={() => go(item.to)}>

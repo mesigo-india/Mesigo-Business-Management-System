@@ -4,7 +4,7 @@
 
 | Package | Result |
 | --- | --- |
-| @mesigo/backend | 13 passed |
+| @mesigo/backend | 17 passed |
 | @mesigo/frontend | 2 passed |
 
 `npm run typecheck` passed for shared, backend, and frontend.
@@ -24,6 +24,12 @@
 - Links a bank line without creating a second cash balance.
 - Rejects a closed period and redacts logger secrets.
 - Keeps a login limit in the database and lets an admin reset a password without writing that password to the audit.
+
+## Masters
+
+- One party can be a buyer and a supplier. A farmer source does not create a tax category. There is no hard delete.
+- Fresh Onion and Dehydrated Onion are different products. HSN stays null, including in the database. A new grade can be added. BR Ajmeri and Selam are seeded on cumin and turmeric.
+- Three warehouse kinds are accepted. Destination rules may be empty. Incoterms 2020 have no default. Payment-term percentages stay pending. Search finds both onion products.
 
 ## Frontend cases
 

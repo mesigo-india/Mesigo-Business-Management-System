@@ -21,6 +21,11 @@ model Company {
   users         User[]
   periods       FiscalPeriod[]
   accounts      Account[]
+  parties       Party[]
+  products      Product[]
+  units         Unit[]
+  packs         Pack[]
+  warehouses    Warehouse[]
 }
 
 model Registration {
@@ -229,6 +234,186 @@ model PostingPolicy {
   approved Boolean @default(false)
   noteGu   String
   noteEn   String
+}
+
+model Party {
+  id             String          @id @default(cuid())
+  companyId      String
+  company        Company         @relation(fields: [companyId], references: [id])
+  name           String
+  supplierSource SupplierSource?
+  buyerKind      BuyerKind?
+  active         Boolean         @default(true)
+  createdAt      DateTime        @default(now())
+  roles          PartyRole[]
+  contacts       PartyContact[]
+  addresses      PartyAddress[]
+
+  @@index([companyId, name])
+}
+
+model PartyRole {
+  partyId String
+  role    PartyRoleKind
+  party   Party         @relation(fields: [partyId], references: [id], onDelete: Cascade)
+
+  @@id([partyId, role])
+}
+
+model PartyContact {
+  id      String  @id @default(cuid())
+  partyId String
+  party   Party   @relation(fields: [partyId], references: [id], onDelete: Cascade)
+  name    String
+  phone   String?
+  email   String?
+}
+
+model PartyAddress {
+  id        String   @id @default(cuid())
+  partyId   String
+  party     Party    @relation(fields: [partyId], references: [id], onDelete: Cascade)
+  line      String
+  city      String?
+  countryId String?
+  country   Country? @relation(fields: [countryId], references: [id])
+}
+
+model Product {
+  id        String            @id @default(cuid())
+  companyId String
+  company   Company           @relation(fields: [companyId], references: [id])
+  nameEn    String
+  nameGu    String
+  hsn       String?
+  active    Boolean           @default(true)
+  createdAt DateTime          @default(now())
+  grades    Grade[]
+  varieties Variety[]
+  rules     DestinationRule[]
+
+  @@unique([companyId, nameEn])
+}
+
+model Grade {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  name      String
+  active    Boolean @default(true)
+
+  @@unique([productId, name])
+}
+
+model Variety {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  name      String
+  active    Boolean @default(true)
+
+  @@unique([productId, name])
+}
+
+model Unit {
+  id        String  @id @default(cuid())
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id])
+  name      String
+  active    Boolean @default(true)
+
+  @@unique([companyId, name])
+}
+
+model Pack {
+  id        String  @id @default(cuid())
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id])
+  name      String
+  active    Boolean @default(true)
+
+  @@unique([companyId, name])
+}
+
+model Warehouse {
+  id        String        @id @default(cuid())
+  companyId String
+  company   Company       @relation(fields: [companyId], references: [id])
+  name      String
+  kind      WarehouseKind
+  active    Boolean       @default(true)
+}
+
+model PaymentTerm {
+  id       String       @id @default(cuid())
+  audience TermAudience
+  code     String
+  nameEn   String
+  nameGu   String
+
+  @@unique([audience, code])
+}
+
+model Incoterm {
+  code   String  @id
+  nameEn String
+  active Boolean @default(true)
+}
+
+model Country {
+  id          String            @id @default(cuid())
+  nameEn      String            @unique
+  nameGu      String
+  marketGroup String
+  active      Boolean           @default(true)
+  addresses   PartyAddress[]
+  rules       DestinationRule[]
+}
+
+model DestinationRule {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  countryId String
+  country   Country  @relation(fields: [countryId], references: [id])
+  note      String?
+
+  @@unique([productId, countryId])
+}
+
+enum PartyRoleKind {
+  BUYER
+  SUPPLIER
+  FORWARDER
+  CHA
+  SHIPPING_LINE
+}
+
+enum SupplierSource {
+  FARMER
+  PRODUCER
+  PROCESSOR
+  WHOLESALER
+  OTHER
+}
+
+enum BuyerKind {
+  IMPORTER
+  DISTRIBUTOR
+  WHOLESALER
+  SUPERMARKET
+  LARGE_BUYER
+}
+
+enum WarehouseKind {
+  OWN
+  THIRD_PARTY
+  PORT
+}
+
+enum TermAudience {
+  BUYER
+  SUPPLIER
 }
 
 enum RegistrationKind {

@@ -1,4 +1,4 @@
-import { ArgumentsHost, Catch, ExceptionFilter } from '@nestjs/common';
+import { ArgumentsHost, Catch, ExceptionFilter, HttpException } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
 import { ZodError, type ZodType } from 'zod';
 import { getConfig } from './config';
@@ -35,6 +35,15 @@ export class AppExceptionFilter implements ExceptionFilter {
     const res = host.switchToHttp().getResponse<Response>();
     if (exception instanceof AppError) {
       sendError(res, exception.status, exception.code, exception.messageGu, exception.messageEn);
+      return;
+    }
+    if (exception instanceof HttpException) {
+      const status = exception.getStatus();
+      if (status === 404) {
+        sendError(res, 404, 'NOT_FOUND', 'આ પાનું મળ્યું નથી.', 'That page was not found.');
+        return;
+      }
+      sendError(res, status, 'HTTP', 'આ વિનંતી સ્વીકારાઈ નથી.', 'This request was not accepted.');
       return;
     }
     if (exception instanceof ZodError) {

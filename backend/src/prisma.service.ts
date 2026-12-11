@@ -14,26 +14,14 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
 
 export async function resetDatabase(prisma: PrismaClient) {
   await prisma.$executeRawUnsafe(`
-    TRUNCATE TABLE
-      "BankLine",
-      "JournalLine",
-      "Journal",
-      "FxCapture",
-      "Account",
-      "FiscalPeriod",
-      "AuditEvent",
-      "Session",
-      "LoginThrottle",
-      "UserRole",
-      "Registration",
-      "User",
-      "RolePermission",
-      "Role",
-      "Permission",
-      "Currency",
-      "NumberSequence",
-      "PostingPolicy",
-      "Company"
-    RESTART IDENTITY CASCADE
+    DO $$ DECLARE r RECORD;
+    BEGIN
+      FOR r IN
+        SELECT tablename FROM pg_tables
+        WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'
+      LOOP
+        EXECUTE 'TRUNCATE TABLE ' || quote_ident(r.tablename) || ' RESTART IDENTITY CASCADE';
+      END LOOP;
+    END $$;
   `);
 }

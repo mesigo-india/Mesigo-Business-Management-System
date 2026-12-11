@@ -4,7 +4,7 @@
 
 | Package | Result |
 | --- | --- |
-| @mesigo/backend | 20 passed |
+| @mesigo/backend | 21 passed |
 | @mesigo/frontend | 2 passed |
 
 `npm run typecheck` passed for shared, backend, and frontend.
@@ -48,6 +48,11 @@
 - Receipts land in an own warehouse, a third-party warehouse, and a port warehouse. One receipt follows a purchase order and another stands alone.
 - An issue larger than the quantity on hand is refused. A reservation cannot exceed the free quantity.
 - The stock payload has no amount, price, or rupee field. Valuation stays `POLICY_PENDING`.
+
+## Quality
+
+- An inward fail and a pre-export pass are two records. A later inward retest does not change the first result.
+- An inspection saves with `coaRequired` false and without a certificate file.
 
 ## Frontend cases
 

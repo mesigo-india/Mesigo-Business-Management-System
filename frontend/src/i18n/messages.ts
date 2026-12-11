@@ -35,6 +35,8 @@ const text = {
   'nav.purchase': ['ખરીદ', 'Purchase'],
   'nav.inventory': ['સ્ટોક', 'Stock'],
   'nav.stock': ['જથ્થો', 'Quantity'],
+  'nav.quality': ['ગુણવત્તા', 'Quality'],
+  'nav.inspections': ['તપાસ', 'Inspections'],
   'nav.needs': ['જરૂર', 'Needs'],
   'nav.po': ['ખરીદ ઓર્ડર', 'Purchase order'],
   'sales.marginHidden': ['માર્જિન આ ભૂમિકાને દેખાતું નથી.', 'Margin is hidden for this role.'],

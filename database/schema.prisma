@@ -38,6 +38,8 @@ model Company {
   lots             Lot[]
   stockMoves       StockMove[]
   reservations     Reservation[]
+  shipments        Shipment[]
+  inspections      Inspection[]
 }
 
 model Registration {
@@ -543,6 +545,7 @@ model SalesOrder {
   purchaseNeeds    PurchaseNeed[]
   purchaseOrders   PurchaseOrder[]
   reservations     Reservation[]
+  shipments        Shipment[]
 }
 
 enum PurchasePath {
@@ -663,6 +666,7 @@ model Lot {
   createdAt    DateTime      @default(now())
   moves        StockMove[]
   reservations Reservation[]
+  inspections  Inspection[]
 
   @@unique([companyId, code])
 }
@@ -696,6 +700,41 @@ model Reservation {
   salesOrder   SalesOrder? @relation(fields: [salesOrderId], references: [id])
   active       Boolean     @default(true)
   createdAt    DateTime    @default(now())
+}
+
+enum InspectionStage {
+  INWARD
+  PRE_EXPORT
+}
+
+enum InspectionResult {
+  PASS
+  FAIL
+}
+
+model Shipment {
+  id           String       @id @default(cuid())
+  companyId    String
+  company      Company      @relation(fields: [companyId], references: [id])
+  number       String       @unique
+  salesOrderId String
+  salesOrder   SalesOrder   @relation(fields: [salesOrderId], references: [id])
+  createdAt    DateTime     @default(now())
+  inspections  Inspection[]
+}
+
+model Inspection {
+  id         String            @id @default(cuid())
+  companyId  String
+  company    Company           @relation(fields: [companyId], references: [id])
+  stage      InspectionStage
+  result     InspectionResult
+  note       String
+  lotId      String?
+  lot        Lot?              @relation(fields: [lotId], references: [id])
+  shipmentId String?
+  shipment   Shipment?         @relation(fields: [shipmentId], references: [id])
+  createdAt  DateTime          @default(now())
 }
 
 enum SupplyPath {

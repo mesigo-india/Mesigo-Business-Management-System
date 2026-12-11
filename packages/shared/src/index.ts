@@ -61,12 +61,14 @@ export const PERMISSIONS = [
   'purchase.write',
   'inventory.read',
   'inventory.write',
+  'quality.read',
+  'quality.write',
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
 export type RoleCode = (typeof ROLE_CODES)[number];
 
-const TRADE: Permission[] = ['company.read', 'currency.read', 'roles.read', 'policy.read', 'master.read', 'sales.read', 'sales.write', 'purchase.read', 'purchase.write', 'inventory.read', 'inventory.write'];
+const TRADE: Permission[] = ['company.read', 'currency.read', 'roles.read', 'policy.read', 'master.read', 'sales.read', 'sales.write', 'purchase.read', 'purchase.write', 'inventory.read', 'inventory.write', 'quality.read', 'quality.write'];
 const ACCOUNTS: Permission[] = [
   'company.read',
   'currency.read',
@@ -89,6 +91,7 @@ const ACCOUNTS: Permission[] = [
   'sales.read',
   'purchase.read',
   'inventory.read',
+  'quality.read',
 ];
 
 export const ROLE_GRANTS: Record<RoleCode, readonly Permission[]> = {
@@ -468,6 +471,18 @@ export const purchaseOrderSchema = z
   .strict();
 
 export const purchaseBillSchema = z.object({ purchaseOrderId: z.string().min(1), note: z.string().min(1).max(500) }).strict();
+
+export const shipmentCreateSchema = z.object({ salesOrderId: z.string().min(1) }).strict();
+
+export const inspectionSchema = z
+  .object({
+    stage: z.enum(['INWARD', 'PRE_EXPORT']),
+    result: z.enum(['PASS', 'FAIL']),
+    note: z.string().min(1).max(1000),
+    lotId: z.string().min(1).nullable().optional(),
+    shipmentId: z.string().min(1).nullable().optional(),
+  })
+  .strict();
 
 export const receiptSchema = z
   .object({

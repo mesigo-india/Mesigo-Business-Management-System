@@ -29,6 +29,7 @@ import {
 import { FollowUpsPage, InquiriesPage, InquiryDetailPage, OrdersPage } from './pages/sales';
 import { PurchasePage } from './pages/purchase';
 import { StockPage } from './pages/stock';
+import { InspectionsPage } from './pages/quality';
 import {
   AuditPage,
   CompanyPage,
@@ -99,6 +100,7 @@ export function App() {
           <Route path="/follow-ups" element={<FollowUpsPage />} />
           <Route path="/purchase" element={<PurchasePage />} />
           <Route path="/stock" element={<StockPage />} />
+          <Route path="/inspections" element={<InspectionsPage />} />
           <Route path="/accounts" element={<AccountsPage />} />
           <Route path="/journals" element={<JournalsPage />} />
           <Route path="/journals/new" element={<JournalCreatePage />} />

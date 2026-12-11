@@ -10,7 +10,7 @@ A module is complete only when the schema, API, rules, and screens for that modu
 | C CRM / sales | yes | yes | yes | API | Landed. Documents stay draft and do not post |
 | D Purchase | yes | yes | yes | API | Landed. One product per order. Bills and expenses stay draft |
 | E Inventory | yes | yes | yes | API | Landed. Quantity only. No rupee column |
-| F Quality | no | no | no | no | Not started |
+| F Quality | yes | yes | yes | API | Landed. Inward and pre-export stay separate |
 | G Export | no | no | no | no | Not started |
 | H Documents | no | no | no | no | Not started. English company profile PDF exists under A |
 | I Logistics | no | no | no | no | Not started |

@@ -26,6 +26,10 @@ model Company {
   units         Unit[]
   packs         Pack[]
   warehouses    Warehouse[]
+  inquiries     Inquiry[]
+  quotations    Quotation[]
+  proformas     Proforma[]
+  salesOrders   SalesOrder[]
 }
 
 model Registration {
@@ -248,6 +252,10 @@ model Party {
   roles          PartyRole[]
   contacts       PartyContact[]
   addresses      PartyAddress[]
+  inquiries      Inquiry[]       @relation("InquiryBuyer")
+  conversations  Conversation[]
+  followUps      FollowUp[]
+  comparisons    Comparison[]    @relation("ComparisonSupplier")
 
   @@index([companyId, name])
 }
@@ -290,7 +298,9 @@ model Product {
   createdAt DateTime          @default(now())
   grades    Grade[]
   varieties Variety[]
-  rules     DestinationRule[]
+  rules        DestinationRule[]
+  inquiryLines InquiryLine[]
+  quoteLines   QuotationLine[]
 
   @@unique([companyId, nameEn])
 }
@@ -303,6 +313,7 @@ model Grade {
   active    Boolean @default(true)
 
   @@unique([productId, name])
+  inquiryLines InquiryLine[]
 }
 
 model Variety {
@@ -323,6 +334,8 @@ model Unit {
   active    Boolean @default(true)
 
   @@unique([companyId, name])
+  inquiryLines   InquiryLine[]
+  quotationLines QuotationLine[]
 }
 
 model Pack {
@@ -352,6 +365,7 @@ model PaymentTerm {
   nameGu   String
 
   @@unique([audience, code])
+  salesOrders SalesOrder[]
 }
 
 model Incoterm {
@@ -368,6 +382,7 @@ model Country {
   active      Boolean           @default(true)
   addresses   PartyAddress[]
   rules       DestinationRule[]
+  inquiries   Inquiry[]
 }
 
 model DestinationRule {
@@ -379,6 +394,133 @@ model DestinationRule {
   note      String?
 
   @@unique([productId, countryId])
+}
+
+model Inquiry {
+  id                   String       @id @default(cuid())
+  companyId            String
+  company              Company      @relation(fields: [companyId], references: [id])
+  number               String       @unique
+  buyerPartyId         String
+  buyer                Party        @relation("InquiryBuyer", fields: [buyerPartyId], references: [id])
+  destinationCountryId String?
+  destination          Country?     @relation(fields: [destinationCountryId], references: [id])
+  note                 String
+  createdAt            DateTime     @default(now())
+  lines                InquiryLine[]
+  quotations           Quotation[]
+}
+
+model InquiryLine {
+  id          String       @id @default(cuid())
+  inquiryId   String
+  inquiry     Inquiry      @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  productId   String
+  product     Product      @relation(fields: [productId], references: [id])
+  gradeId     String?
+  grade       Grade?       @relation(fields: [gradeId], references: [id])
+  quantity    Decimal      @db.Decimal(18, 3)
+  unitId      String
+  unit        Unit         @relation(fields: [unitId], references: [id])
+  comparisons Comparison[]
+}
+
+model Conversation {
+  id        String   @id @default(cuid())
+  partyId   String
+  party     Party    @relation(fields: [partyId], references: [id])
+  authorId  String
+  note      String
+  createdAt DateTime @default(now())
+}
+
+model FollowUp {
+  id      String   @id @default(cuid())
+  partyId String
+  party   Party    @relation(fields: [partyId], references: [id])
+  dueOn   DateTime @db.Date
+  note    String
+  done    Boolean  @default(false)
+}
+
+model Comparison {
+  id              String      @id @default(cuid())
+  inquiryLineId   String
+  inquiryLine     InquiryLine @relation(fields: [inquiryLineId], references: [id], onDelete: Cascade)
+  supplierPartyId String
+  supplier        Party       @relation("ComparisonSupplier", fields: [supplierPartyId], references: [id])
+  price           Decimal     @db.Decimal(18, 2)
+  currencyCode    String
+}
+
+model Quotation {
+  id           String          @id @default(cuid())
+  companyId    String
+  company      Company         @relation(fields: [companyId], references: [id])
+  number       String          @unique
+  inquiryId    String
+  inquiry      Inquiry         @relation(fields: [inquiryId], references: [id])
+  currencyCode String
+  marginAmount Decimal?        @db.Decimal(18, 2)
+  note         String
+  createdAt    DateTime        @default(now())
+  lines        QuotationLine[]
+  costs        QuotationCost[]
+  proformas    Proforma[]
+}
+
+model QuotationLine {
+  id          String    @id @default(cuid())
+  quotationId String
+  quotation   Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  productId   String
+  product     Product   @relation(fields: [productId], references: [id])
+  quantity    Decimal   @db.Decimal(18, 3)
+  unitId      String
+  unit        Unit      @relation(fields: [unitId], references: [id])
+  price       Decimal   @db.Decimal(18, 2)
+}
+
+model QuotationCost {
+  id          String    @id @default(cuid())
+  quotationId String
+  quotation   Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  label       String
+  amount      Decimal   @db.Decimal(18, 2)
+}
+
+model Proforma {
+  id          String      @id @default(cuid())
+  companyId   String
+  company     Company     @relation(fields: [companyId], references: [id])
+  number      String      @unique
+  quotationId String
+  quotation   Quotation   @relation(fields: [quotationId], references: [id])
+  createdAt   DateTime    @default(now())
+  salesOrders SalesOrder[]
+}
+
+model SalesOrder {
+  id               String     @id @default(cuid())
+  companyId        String
+  company          Company    @relation(fields: [companyId], references: [id])
+  number           String     @unique
+  proformaId       String
+  proforma         Proforma   @relation(fields: [proformaId], references: [id])
+  incotermCode     String
+  paymentTermId    String
+  paymentTerm      PaymentTerm @relation(fields: [paymentTermId], references: [id])
+  customTermNote   String?
+  currencyCode     String
+  confirmationNote String
+  supplyPath       SupplyPath
+  createdAt        DateTime   @default(now())
+}
+
+enum SupplyPath {
+  STOCK
+  PURCHASE
+  BOTH
 }
 
 enum PartyRoleKind {

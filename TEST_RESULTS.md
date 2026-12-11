@@ -4,7 +4,7 @@
 
 | Package | Result |
 | --- | --- |
-| @mesigo/backend | 17 passed |
+| @mesigo/backend | 18 passed |
 | @mesigo/frontend | 2 passed |
 
 `npm run typecheck` passed for shared, backend, and frontend.
@@ -30,6 +30,12 @@
 - One party can be a buyer and a supplier. A farmer source does not create a tax category. There is no hard delete.
 - Fresh Onion and Dehydrated Onion are different products. HSN stays null, including in the database. A new grade can be added. BR Ajmeri and Selam are seeded on cumin and turmeric.
 - Three warehouse kinds are accepted. Destination rules may be empty. Incoterms 2020 have no default. Payment-term percentages stay pending. Search finds both onion products.
+
+## Sales
+
+- An inquiry with no destination does not evaluate rules. A supplier price is stored and not converted.
+- Quotation margin is visible to admin and hidden from trade. Profit stays `POLICY_PENDING` and is not the margin figure.
+- A sales order without a proforma is refused. Stock and both supply paths can be saved. No journal is created.
 
 ## Frontend cases
 

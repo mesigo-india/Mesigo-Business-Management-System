@@ -55,12 +55,14 @@ export const PERMISSIONS = [
   'policy.read',
   'master.read',
   'master.write',
+  'sales.read',
+  'sales.write',
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
 export type RoleCode = (typeof ROLE_CODES)[number];
 
-const TRADE: Permission[] = ['company.read', 'currency.read', 'roles.read', 'policy.read', 'master.read'];
+const TRADE: Permission[] = ['company.read', 'currency.read', 'roles.read', 'policy.read', 'master.read', 'sales.read', 'sales.write'];
 const ACCOUNTS: Permission[] = [
   'company.read',
   'currency.read',
@@ -80,6 +82,7 @@ const ACCOUNTS: Permission[] = [
   'fx.write',
   'policy.read',
   'master.read',
+  'sales.read',
 ];
 
 export const ROLE_GRANTS: Record<RoleCode, readonly Permission[]> = {
@@ -356,6 +359,71 @@ export const destinationRuleSchema = z
     productId: z.string().min(1),
     countryId: z.string().min(1),
     note: z.string().max(240).nullable().optional(),
+  })
+  .strict();
+
+const qtyString = z.string().regex(/^(?:0|[1-9]\d*)(\.\d{1,3})?$/);
+
+export const inquiryLineSchema = z
+  .object({
+    productId: z.string().min(1),
+    gradeId: z.string().min(1).nullable().optional(),
+    quantity: qtyString,
+    unitId: z.string().min(1),
+  })
+  .strict();
+
+export const inquiryCreateSchema = z
+  .object({
+    buyerPartyId: z.string().min(1),
+    destinationCountryId: z.string().min(1).nullable().optional(),
+    note: z.string().min(1).max(1000),
+    lines: z.array(inquiryLineSchema).min(1).max(20),
+  })
+  .strict();
+
+export const comparisonSchema = z
+  .object({
+    inquiryLineId: z.string().min(1),
+    supplierPartyId: z.string().min(1),
+    price: moneyString,
+    currencyCode: z.string().regex(/^[A-Z]{3}$/),
+  })
+  .strict();
+
+export const quotationLineSchema = inquiryLineSchema.extend({ price: moneyString }).strict();
+
+export const quotationCreateSchema = z
+  .object({
+    inquiryId: z.string().min(1),
+    currencyCode: z.string().regex(/^[A-Z]{3}$/),
+    marginAmount: moneyString.nullable().optional(),
+    note: z.string().min(1).max(1000),
+    lines: z.array(quotationLineSchema).min(1).max(20),
+    costs: z.array(z.object({ label: z.string().min(1).max(80), amount: moneyString }).strict()).max(20),
+  })
+  .strict();
+
+export const proformaCreateSchema = z.object({ quotationId: z.string().min(1) }).strict();
+
+export const salesOrderCreateSchema = z
+  .object({
+    proformaId: z.string().min(1),
+    incotermCode: z.enum(INCOTERMS_2020),
+    paymentTermId: z.string().min(1),
+    customTermNote: z.string().max(300).nullable().optional(),
+    currencyCode: z.string().regex(/^[A-Z]{3}$/),
+    confirmationNote: z.string().min(1).max(500),
+    supplyPath: z.enum(['STOCK', 'PURCHASE', 'BOTH']),
+  })
+  .strict();
+
+export const conversationSchema = z.object({ partyId: z.string().min(1), note: z.string().min(1).max(1000) }).strict();
+export const followUpSchema = z
+  .object({
+    partyId: z.string().min(1),
+    dueOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    note: z.string().min(1).max(500),
   })
   .strict();
 

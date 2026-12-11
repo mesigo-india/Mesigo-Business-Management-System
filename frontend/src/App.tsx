@@ -26,6 +26,7 @@ import {
   VarietiesPage,
   WarehousesPage,
 } from './pages/masters';
+import { FollowUpsPage, InquiriesPage, InquiryDetailPage, OrdersPage } from './pages/sales';
 import {
   AuditPage,
   CompanyPage,
@@ -90,6 +91,10 @@ export function App() {
           <Route path="/incoterms" element={<IncotermsPage />} />
           <Route path="/countries" element={<CountriesPage />} />
           <Route path="/rules" element={<RulesPage />} />
+          <Route path="/inquiries" element={<InquiriesPage />} />
+          <Route path="/inquiries/:id" element={<InquiryDetailPage />} />
+          <Route path="/orders" element={<OrdersPage />} />
+          <Route path="/follow-ups" element={<FollowUpsPage />} />
           <Route path="/accounts" element={<AccountsPage />} />
           <Route path="/journals" element={<JournalsPage />} />
           <Route path="/journals/new" element={<JournalCreatePage />} />

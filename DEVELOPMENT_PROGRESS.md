@@ -4,7 +4,7 @@ Baseline file `mesigo-master-plan(2).md` was not found under the project store o
 
 Code lives at `/home/ubuntu/mesigo-erp`. It is not inside the Abson application tree. Nothing here was deployed to the VPS. ABSON source, databases, env, auth, n8n, Traefik, firewall, SSH, and existing containers were not changed.
 
-Last check: 11 December 2026, 10:17 pm IST. `npm test` — 19 passed (17 backend, 2 frontend). `npm run typecheck` passed.
+Last check: 11 December 2026, 10:20 pm IST. `npm test` — 20 passed (18 backend, 2 frontend). `npm run typecheck` passed.
 
 ## Landed
 
@@ -14,7 +14,8 @@ Last check: 11 December 2026, 10:17 pm IST. `npm test` — 19 passed (17 backend
 
 ## Not landed
 
-- Modules C, D, E, F, G, H, I, and K are not started.
+- Module C, sales: inquiry, supplier price comparison without a converted rate, quotation margin stored apart from profit, proforma, sales order with a chosen Incoterm and supply path STOCK, PURCHASE, or BOTH. A step cannot be skipped. Nothing is posted to the ledger.
+- Modules D, E, F, G, H, I, and K are not started.
 - J posting for invoices, bills, payments, logistics, tax, FX difference, valuation, profit, opening balances, and HSN is refused with `POLICY_PENDING`. That refusal is in place. The documents those postings would come from are not built.
 - Command palette also still lists pages. It does not search orders yet, because those documents are not built.
 - PDF text uses Times-Roman. A Gujarati-capable font is not embedded yet.
@@ -27,4 +28,4 @@ The development database `mesigo` on this machine has dummy rows from the seed p
 
 ## Next
 
-Module C, sales: inquiry, comparison, quotation with a separate margin, proforma, sales order with a chosen Incoterm, and a supply plan of stock, purchase, or both. No currency conversion. A missing destination does not evaluate rules. Skipping a step stays blocked.
+Module D, purchase: a need, supplier quotes, one-product purchase orders for back-to-back and stock, supplier payment terms, and draft bills and expenses that do not post.

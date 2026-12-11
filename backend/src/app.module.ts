@@ -39,6 +39,17 @@ import {
   WarehouseController,
 } from './masters.controller';
 import { MastersService } from './masters.service';
+import {
+  BuyerController,
+  ComparisonController,
+  ConversationController,
+  FollowUpController,
+  InquiryController,
+  ProformaController,
+  QuotationController,
+  SalesOrderController,
+} from './sales.controller';
+import { SalesService } from './sales.service';
 import { AuthGuard, PermissionGuard } from './guards';
 import { PdfService } from './pdf.service';
 import { PrismaService } from './prisma.service';
@@ -75,6 +86,14 @@ import { PrismaService } from './prisma.service';
     CountryController,
     DestinationRuleController,
     SearchController,
+    BuyerController,
+    InquiryController,
+    ComparisonController,
+    QuotationController,
+    ProformaController,
+    SalesOrderController,
+    ConversationController,
+    FollowUpController,
   ],
   providers: [
     PrismaService,
@@ -84,6 +103,7 @@ import { PrismaService } from './prisma.service';
     AccountingService,
     PdfService,
     MastersService,
+    SalesService,
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_GUARD, useClass: PermissionGuard },
   ],

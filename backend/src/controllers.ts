@@ -13,6 +13,7 @@ import {
   loginSchema,
   pageQuerySchema,
   passwordChangeSchema,
+  passwordResetSchema,
   postSchema,
   preferenceSchema,
   registrationPutSchema,
@@ -147,6 +148,13 @@ export class UserController {
   @Require('users.write')
   patch(@Req() req: RequestWithUser, @Param('id') id: string, @Body() body: unknown) {
     return this.foundation.updateUser(actor(req), id, parseBody(userPatchSchema, body));
+  }
+
+  @Post(':id/password')
+  @Require('users.write')
+  resetPassword(@Req() req: RequestWithUser, @Param('id') id: string, @Body() body: unknown) {
+    const input = parseBody(passwordResetSchema, body);
+    return this.foundation.resetPassword(actor(req), id, input.password);
   }
 }
 

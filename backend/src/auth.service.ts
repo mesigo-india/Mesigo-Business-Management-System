@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Response } from 'express';
 import { hashPassword, hashSession, newSessionToken, verifyPassword } from './crypto';
@@ -7,10 +8,15 @@ import { AppError } from './errors';
 import { PrismaService } from './prisma.service';
 import { toAuthUser, userAccessInclude, type AuthUser } from './types';
 
-const failures = new Map<string, { count: number; resetAt: number }>();
+const WINDOW_MS = 15 * 60 * 1000;
+const LIMIT = 8;
 
-export function clearLoginFailures() {
-  failures.clear();
+export function loginKey(email: string): string {
+  return createHash('sha256').update(email.trim().toLowerCase()).digest('hex');
+}
+
+export async function clearLoginFailures(prisma?: { loginThrottle: { deleteMany: () => Promise<unknown> } }) {
+  if (prisma) await prisma.loginThrottle.deleteMany();
 }
 
 @Injectable()
@@ -21,18 +27,24 @@ export class AuthService {
   ) {}
 
   async login(email: string, password: string, res: Response) {
-    const key = email.trim().toLowerCase();
-    const slot = failures.get(key);
-    if (slot && slot.resetAt > Date.now() && slot.count >= 8) {
+    const key = loginKey(email);
+    const slot = await this.prisma.loginThrottle.findUnique({ where: { keyHash: key } });
+    if (slot && slot.resetAt.getTime() > Date.now() && slot.count >= LIMIT) {
       throw new AppError(429, 'RATE_LIMIT', 'થોડી વાર પછી ફરી પ્રયાસ કરો.', 'Wait and try again.');
     }
-    const user = await this.prisma.user.findUnique({ where: { email: key }, include: userAccessInclude });
+    const user = await this.prisma.user.findUnique({ where: { email: email.trim().toLowerCase() }, include: userAccessInclude });
     const valid = user?.active ? await verifyPassword(password, user.passwordHash) : false;
     if (!user || !valid) {
       const now = Date.now();
-      const current = failures.get(key);
-      if (!current || current.resetAt <= now) failures.set(key, { count: 1, resetAt: now + 15 * 60 * 1000 });
-      else current.count += 1;
+      if (!slot || slot.resetAt.getTime() <= now) {
+        await this.prisma.loginThrottle.upsert({
+          where: { keyHash: key },
+          create: { keyHash: key, count: 1, resetAt: new Date(now + WINDOW_MS) },
+          update: { count: 1, resetAt: new Date(now + WINDOW_MS) },
+        });
+      } else {
+        await this.prisma.loginThrottle.update({ where: { keyHash: key }, data: { count: { increment: 1 } } });
+      }
       await this.audit.append(this.prisma, {
         action: 'auth.login_failed',
         entityType: 'session',
@@ -41,7 +53,7 @@ export class AuthService {
       });
       throw new AppError(401, 'INVALID_LOGIN', 'ઇમેઇલ અથવા ગુપ્ત શબ્દ ખોટો છે.', 'The email or password is wrong.');
     }
-    failures.delete(key);
+    await this.prisma.loginThrottle.deleteMany({ where: { keyHash: key } });
     const token = newSessionToken();
     const session = await this.prisma.session.create({
       data: {

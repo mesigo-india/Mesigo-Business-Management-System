@@ -8,7 +8,7 @@ import { api, ApiError, type SessionUser } from '../api';
 import { useAuth } from '../auth';
 import { formatWhen } from '../format';
 import { useI18n } from '../i18n';
-import { Badge, Button, Card, DataTable, EmptyState, ErrorNote, Field, Page, SelectInput, Skeleton, TextInput } from '../ui';
+import { Badge, Button, Card, DataTable, EmptyState, ErrorNote, Field, Modal, Page, SelectInput, Skeleton, TextInput } from '../ui';
 
 function failText(error: unknown, language: 'gu' | 'en') {
   if (error instanceof ApiError) return language === 'gu' ? error.info.messageGu : error.info.messageEn;
@@ -201,6 +201,17 @@ export function UsersPage() {
   const users = useQuery({ queryKey: ['users'], queryFn: () => api<{ items: Array<{ id: string; name: string; email: string; active: boolean; roles: Array<{ code: string }> }> }>('/api/v1/users') });
   const form = useForm({ resolver: zodResolver(userCreateSchema), defaultValues: { name: '', email: '', password: '', roleCode: 'trade' as const } });
   const [error, setError] = useState('');
+  const [resetFor, setResetFor] = useState<string | null>(null);
+  const [nextPassword, setNextPassword] = useState('');
+  const reset = useMutation({
+    mutationFn: () => api(`/api/v1/users/${resetFor}/password`, { method: 'POST', body: JSON.stringify({ password: nextPassword }) }),
+    onSuccess: () => {
+      setResetFor(null);
+      setNextPassword('');
+      setError('');
+    },
+    onError: (reason) => setError(failText(reason, language)),
+  });
   const create = useMutation({
     mutationFn: (values: { name: string; email: string; password: string; roleCode: 'admin' | 'trade' | 'accounts' }) =>
       api('/api/v1/users', { method: 'POST', body: JSON.stringify(values) }),
@@ -236,10 +247,20 @@ export function UsersPage() {
             <td className="px-3 py-3">{user.name}</td>
             <td className="px-3 py-3">{user.email}</td>
             <td className="px-3 py-3">{user.roles.map((role) => role.code).join(', ')}</td>
-            <td className="px-3 py-3">{user.active ? t('common.yes') : t('common.no')}</td>
+            <td className="px-3 py-3">
+              {user.active ? t('common.yes') : t('common.no')}
+              <Button type="button" variant="quiet" className="ml-3" onClick={() => { setResetFor(user.id); setNextPassword(''); }}>{t('users.reset')}</Button>
+            </td>
           </tr>
         ))}
       </DataTable>
+      <Modal open={!!resetFor} title={t('users.reset')} onOpenChange={(open) => { if (!open) setResetFor(null); }}>
+        <form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); reset.mutate(); }}>
+          <Field label={t('field.newPassword')}><TextInput type="password" value={nextPassword} onChange={(event) => setNextPassword(event.target.value)} /></Field>
+          {error ? <p className="text-sm text-danger">{error}</p> : null}
+          <Button type="submit">{t('action.save')}</Button>
+        </form>
+      </Modal>
     </Page>
   );
 }

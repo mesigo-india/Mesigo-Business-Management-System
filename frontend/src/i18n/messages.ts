@@ -80,6 +80,7 @@ const text = {
   'registrations.title': ['નોંધણી', 'Registration'],
   'registrations.maskNote': ['મૂલ્ય સાચવ્યા પછી ઢંકાયેલું દેખાય છે. આખું મૂલ્ય પાછું આવતું નથી.', 'After saving, the value is masked. The full value is not returned.'],
   'users.title': ['વપરાશકર્તા', 'Users'],
+  'users.reset': ['ગુપ્ત શબ્દ બદલો', 'Reset password'],
   'roles.title': ['ભૂમિકા', 'Roles'],
   'roles.marginNote': ['માર્જિન અલગ પરવાનગી છે. વેપાર ભૂમિકા પાસે તે નથી.', 'Margin is a separate permission. The trade role does not have it.'],
   'currencies.title': ['ચલણ', 'Currencies'],

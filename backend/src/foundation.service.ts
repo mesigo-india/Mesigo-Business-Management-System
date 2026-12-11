@@ -165,6 +165,23 @@ export class FoundationService {
     return { id: target.id, active: nextActive, roleCode: nextRole ?? null };
   }
 
+  async resetPassword(actor: AuthUser, id: string, password: string) {
+    const target = await this.prisma.user.findUnique({ where: { id } });
+    if (!target || target.companyId !== actor.companyId) {
+      throw new AppError(404, 'NOT_FOUND', 'વપરાશકર્તા મળ્યો નથી.', 'That user was not found.');
+    }
+    await this.prisma.user.update({ where: { id }, data: { passwordHash: await hashPassword(password) } });
+    await this.prisma.session.deleteMany({ where: { userId: id } });
+    await this.audit.append(this.prisma, {
+      actorId: actor.id,
+      action: 'user.password_reset',
+      entityType: 'user',
+      entityId: id,
+      summary: 'password reset',
+    });
+    return { id, reset: true };
+  }
+
   async roles() {
     const rows = await this.prisma.role.findMany({
       orderBy: { code: 'asc' },

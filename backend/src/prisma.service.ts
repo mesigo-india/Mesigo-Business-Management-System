@@ -23,6 +23,7 @@ export async function resetDatabase(prisma: PrismaClient) {
       "FiscalPeriod",
       "AuditEvent",
       "Session",
+      "LoginThrottle",
       "UserRole",
       "Registration",
       "User",

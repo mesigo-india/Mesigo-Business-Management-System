@@ -4,11 +4,11 @@ Baseline file `mesigo-master-plan(2).md` was not found under the project store o
 
 Code lives at `/home/ubuntu/mesigo-erp`. It is not inside the Abson application tree. Nothing here was deployed to the VPS. ABSON source, databases, env, auth, n8n, Traefik, firewall, SSH, and existing containers were not changed.
 
-Last check: 11 December 2026, 10:06 pm IST. `npm test` — 14 passed (12 backend, 2 frontend). `npm run typecheck` passed.
+Last check: 11 December 2026, 10:12 pm IST. `npm test` — 15 passed (13 backend, 2 frontend). `npm run typecheck` passed.
 
 ## Landed
 
-- Module A, foundation: company, masked registrations, users, three roles, audit, currencies, internal number series, language and theme, httpOnly session, English company profile PDF.
+- Module A, foundation: company, masked registrations, users, three roles, audit, currencies, internal number series, language and theme, httpOnly session, English company profile PDF. An administrator can set another user's password. The login limit is stored in the database.
 - Module J kernel: account groups with empty codes, one unassigned period, manual journals, post, reversal, trial balance from posted lines only, human-entered FX notes, bank statement lines, posting policies locked off.
 
 ## Not landed
@@ -16,10 +16,8 @@ Last check: 11 December 2026, 10:06 pm IST. `npm test` — 14 passed (12 backend
 - Modules B, C, D, E, F, G, H, I, and K are not started.
 - J posting for invoices, bills, payments, logistics, tax, FX difference, valuation, profit, opening balances, and HSN is refused with `POLICY_PENDING`. That refusal is in place. The documents those postings would come from are not built.
 - Sidebar does not collapse to 64px. Command palette searches pages, not parties or products.
-- PDF text uses Times-Roman. Source Serif 4 is not embedded.
-- An administrator cannot set another user's password. A user can change their own.
-- Login rate limit is in memory in this process only.
-- Playwright is not in the repository. One Chrome pass on 11 December 2026 covered login, language, a posted journal, reversal, policies, registration masking, account create, and the trade role's ledger refusal.
+- PDF text uses Times-Roman. A Gujarati-capable font is not embedded yet.
+- Playwright is not in the repository yet. One Chrome pass on 11 December 2026 covered login, language, a posted journal, reversal, policies, registration masking, account create, and the trade role's ledger refusal.
 - Formal QA has not started.
 
 ## Local data

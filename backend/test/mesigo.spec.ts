@@ -45,6 +45,32 @@ describe('mesigo foundation and accounting kernel', () => {
     return agent;
   }
 
+  it('keeps a login limit in the database and lets an admin reset a password', async () => {
+    const trade = await prisma.user.findUnique({ where: { email: DEV_USERS.trade } });
+    const admin = await login(DEV_USERS.admin);
+    const next = 'Mesigo-Dev-Trade-2';
+    const reset = await admin.post(`/api/v1/users/${trade?.id}/password`).send({ password: next });
+    expect(reset.status).toBe(201);
+    expect(JSON.stringify(reset.body)).not.toContain(next);
+    const audit = await prisma.auditEvent.findFirst({ where: { action: 'user.password_reset' } });
+    expect(audit?.summary).toBe('password reset');
+    expect(audit?.summary).not.toContain(next);
+    const oldLogin = await request(server()).post('/api/v1/auth/login').send({ email: DEV_USERS.trade, password: passwords.trade });
+    expect(oldLogin.status).toBe(401);
+    await prisma.loginThrottle.deleteMany();
+    const fresh = await login(DEV_USERS.trade, next);
+    expect((await fresh.get('/api/v1/auth/me')).status).toBe(200);
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      const failed = await request(server()).post('/api/v1/auth/login').send({ email: DEV_USERS.trade, password: 'wrong-password' });
+      expect(failed.status).toBe(401);
+    }
+    const limited = await request(server()).post('/api/v1/auth/login').send({ email: DEV_USERS.trade, password: next });
+    expect(limited.status).toBe(429);
+    const row = await prisma.loginThrottle.findFirst();
+    expect(row?.count).toBeGreaterThanOrEqual(8);
+    expect(row?.keyHash).not.toContain('@');
+  });
+
   it('refuses databases that are not dedicated to MESIGO', () => {
     expect(assertMesigoDatabase('postgresql://mesigo:x@127.0.0.1:5432/mesigo_test')).toBe('mesigo_test');
     expect(() => assertMesigoDatabase('postgresql://mesigo:x@127.0.0.1:5432/n8n')).toThrow(/MESIGO/);

@@ -94,6 +94,12 @@ model Session {
   createdAt DateTime @default(now())
 }
 
+model LoginThrottle {
+  keyHash String   @id
+  count   Int
+  resetAt DateTime
+}
+
 model AuditEvent {
   id         String   @id @default(cuid())
   actorId    String?

@@ -4,7 +4,7 @@
 
 | Package | Result |
 | --- | --- |
-| @mesigo/backend | 12 passed |
+| @mesigo/backend | 13 passed |
 | @mesigo/frontend | 2 passed |
 
 `npm run typecheck` passed for shared, backend, and frontend.
@@ -23,6 +23,7 @@
 - Reads the trial balance from posted journals only.
 - Links a bank line without creating a second cash balance.
 - Rejects a closed period and redacts logger secrets.
+- Keeps a login limit in the database and lets an admin reset a password without writing that password to the audit.
 
 ## Frontend cases
 

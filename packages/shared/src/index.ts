@@ -171,6 +171,12 @@ export const userPatchSchema = z
   })
   .strict();
 
+export const passwordResetSchema = z
+  .object({
+    password: passwordRule,
+  })
+  .strict();
+
 export const currencyCreateSchema = z
   .object({
     code: z.string().regex(/^[A-Z]{3}$/),

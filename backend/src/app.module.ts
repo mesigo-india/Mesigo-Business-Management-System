@@ -58,6 +58,8 @@ import {
   SupplierQuoteController,
 } from './purchase.controller';
 import { PurchaseService } from './purchase.service';
+import { StockController } from './inventory.controller';
+import { InventoryService } from './inventory.service';
 import { AuthGuard, PermissionGuard } from './guards';
 import { PdfService } from './pdf.service';
 import { PrismaService } from './prisma.service';
@@ -107,6 +109,7 @@ import { PrismaService } from './prisma.service';
     PurchaseOrderController,
     PurchaseBillController,
     PurchaseExpenseController,
+    StockController,
   ],
   providers: [
     PrismaService,
@@ -118,6 +121,7 @@ import { PrismaService } from './prisma.service';
     MastersService,
     SalesService,
     PurchaseService,
+    InventoryService,
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_GUARD, useClass: PermissionGuard },
   ],

@@ -35,6 +35,9 @@ model Company {
   purchaseOrders   PurchaseOrder[]
   purchaseBills    PurchaseBill[]
   purchaseExpenses PurchaseExpense[]
+  lots             Lot[]
+  stockMoves       StockMove[]
+  reservations     Reservation[]
 }
 
 model Registration {
@@ -311,6 +314,7 @@ model Product {
   purchaseNeeds  PurchaseNeed[]
   supplierQuotes SupplierQuote[]
   purchaseOrders PurchaseOrder[]
+  lots           Lot[]
 
   @@unique([companyId, nameEn])
 }
@@ -326,6 +330,7 @@ model Grade {
   inquiryLines   InquiryLine[]
   purchaseNeeds  PurchaseNeed[]
   supplierQuotes SupplierQuote[]
+  lots           Lot[]
 }
 
 model Variety {
@@ -351,6 +356,7 @@ model Unit {
   purchaseNeeds  PurchaseNeed[]
   supplierQuotes SupplierQuote[]
   purchaseOrders PurchaseOrder[]
+  lots           Lot[]
 }
 
 model Pack {
@@ -370,6 +376,8 @@ model Warehouse {
   name      String
   kind      WarehouseKind
   active    Boolean       @default(true)
+  moves     StockMove[]
+  reservations Reservation[]
 }
 
 model PaymentTerm {
@@ -534,6 +542,7 @@ model SalesOrder {
   createdAt        DateTime   @default(now())
   purchaseNeeds    PurchaseNeed[]
   purchaseOrders   PurchaseOrder[]
+  reservations     Reservation[]
 }
 
 enum PurchasePath {
@@ -603,6 +612,7 @@ model PurchaseOrder {
   note            String
   createdAt       DateTime     @default(now())
   bills           PurchaseBill[]
+  stockMoves      StockMove[]
 }
 
 model PurchaseBill {
@@ -632,6 +642,60 @@ model PurchaseExpense {
   status         String        @default("DRAFT")
   journalId      String?
   createdAt      DateTime      @default(now())
+}
+
+enum MoveKind {
+  RECEIPT
+  ISSUE
+}
+
+model Lot {
+  id           String        @id @default(cuid())
+  companyId    String
+  company      Company       @relation(fields: [companyId], references: [id])
+  code         String
+  productId    String
+  product      Product       @relation(fields: [productId], references: [id])
+  gradeId      String?
+  grade        Grade?        @relation(fields: [gradeId], references: [id])
+  unitId       String
+  unit         Unit          @relation(fields: [unitId], references: [id])
+  createdAt    DateTime      @default(now())
+  moves        StockMove[]
+  reservations Reservation[]
+
+  @@unique([companyId, code])
+}
+
+model StockMove {
+  id              String         @id @default(cuid())
+  companyId       String
+  company         Company        @relation(fields: [companyId], references: [id])
+  lotId           String
+  lot             Lot            @relation(fields: [lotId], references: [id])
+  warehouseId     String
+  warehouse       Warehouse      @relation(fields: [warehouseId], references: [id])
+  kind            MoveKind
+  quantity        Decimal        @db.Decimal(18, 3)
+  purchaseOrderId String?
+  purchaseOrder   PurchaseOrder? @relation(fields: [purchaseOrderId], references: [id])
+  note            String
+  createdAt       DateTime       @default(now())
+}
+
+model Reservation {
+  id           String      @id @default(cuid())
+  companyId    String
+  company      Company     @relation(fields: [companyId], references: [id])
+  lotId        String
+  lot          Lot         @relation(fields: [lotId], references: [id])
+  warehouseId  String
+  warehouse    Warehouse   @relation(fields: [warehouseId], references: [id])
+  quantity     Decimal     @db.Decimal(18, 3)
+  salesOrderId String?
+  salesOrder   SalesOrder? @relation(fields: [salesOrderId], references: [id])
+  active       Boolean     @default(true)
+  createdAt    DateTime    @default(now())
 }
 
 enum SupplyPath {

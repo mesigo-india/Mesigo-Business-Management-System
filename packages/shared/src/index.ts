@@ -59,12 +59,14 @@ export const PERMISSIONS = [
   'sales.write',
   'purchase.read',
   'purchase.write',
+  'inventory.read',
+  'inventory.write',
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
 export type RoleCode = (typeof ROLE_CODES)[number];
 
-const TRADE: Permission[] = ['company.read', 'currency.read', 'roles.read', 'policy.read', 'master.read', 'sales.read', 'sales.write', 'purchase.read', 'purchase.write'];
+const TRADE: Permission[] = ['company.read', 'currency.read', 'roles.read', 'policy.read', 'master.read', 'sales.read', 'sales.write', 'purchase.read', 'purchase.write', 'inventory.read', 'inventory.write'];
 const ACCOUNTS: Permission[] = [
   'company.read',
   'currency.read',
@@ -86,6 +88,7 @@ const ACCOUNTS: Permission[] = [
   'master.read',
   'sales.read',
   'purchase.read',
+  'inventory.read',
 ];
 
 export const ROLE_GRANTS: Record<RoleCode, readonly Permission[]> = {
@@ -465,6 +468,42 @@ export const purchaseOrderSchema = z
   .strict();
 
 export const purchaseBillSchema = z.object({ purchaseOrderId: z.string().min(1), note: z.string().min(1).max(500) }).strict();
+
+export const receiptSchema = z
+  .object({
+    warehouseId: z.string().min(1),
+    productId: z.string().min(1),
+    gradeId: z.string().min(1).nullable().optional(),
+    unitId: z.string().min(1),
+    quantity: qtyString,
+    lotCode: z.string().min(1).max(40).optional(),
+    purchaseOrderId: z.string().min(1).nullable().optional(),
+    note: z.string().min(1).max(300),
+  })
+  .strict();
+
+export const stockMoveSchema = z
+  .object({
+    lotId: z.string().min(1),
+    warehouseId: z.string().min(1),
+    quantity: qtyString,
+    note: z.string().min(1).max(300),
+  })
+  .strict();
+
+export const reservationSchema = stockMoveSchema
+  .extend({ salesOrderId: z.string().min(1).nullable().optional() })
+  .strict();
+
+export const transferSchema = z
+  .object({
+    lotId: z.string().min(1),
+    fromWarehouseId: z.string().min(1),
+    toWarehouseId: z.string().min(1),
+    quantity: qtyString,
+    note: z.string().min(1).max(300),
+  })
+  .strict();
 
 export const purchaseExpenseSchema = z
   .object({

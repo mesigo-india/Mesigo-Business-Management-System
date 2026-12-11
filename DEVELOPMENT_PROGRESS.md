@@ -4,7 +4,7 @@ Baseline file `mesigo-master-plan(2).md` was not found under the project store o
 
 Code lives at `/home/ubuntu/mesigo-erp`. It is not inside the Abson application tree. Nothing here was deployed to the VPS. ABSON source, databases, env, auth, n8n, Traefik, firewall, SSH, and existing containers were not changed.
 
-Last check: 11 December 2026, 10:25 pm IST. `npm test` — 21 passed (19 backend, 2 frontend). `npm run typecheck` passed.
+Last check: 11 December 2026, 10:27 pm IST. `npm test` — 22 passed (20 backend, 2 frontend). `npm run typecheck` passed.
 
 ## Landed
 
@@ -17,7 +17,8 @@ Last check: 11 December 2026, 10:25 pm IST. `npm test` — 21 passed (19 backend
 - Module C, sales: inquiry, supplier price comparison without a converted rate, quotation margin stored apart from profit, proforma, sales order with a chosen Incoterm and supply path STOCK, PURCHASE, or BOTH. A step cannot be skipped. Nothing is posted to the ledger.
 - Module D, purchase: a need, a supplier quote compared on the same product and unit without a converted rate, a stock purchase with no sales order, and a back-to-back purchase that requires one. Several products on one order stay refused. A bill and a separate expense stay drafts and do not post.
 - The command palette also finds a sales order number.
-- Modules E, F, G, H, I, and K are not started.
+- Module E, inventory: a lot can be received from a purchase order or on its own, held at an own warehouse, a third-party warehouse, or the port, reserved, and issued. Quantity cannot go below zero. The stock response has no rupee column.
+- Modules F, G, H, I, and K are not started.
 - J posting for invoices, bills, payments, logistics, tax, FX difference, valuation, profit, opening balances, and HSN is refused with `POLICY_PENDING`. That refusal is in place. The documents those postings would come from are not built.
 - Command palette also still lists pages. It does not search orders yet, because those documents are not built.
 - PDF text uses Times-Roman. A Gujarati-capable font is not embedded yet.
@@ -30,4 +31,4 @@ The development database `mesigo` on this machine has dummy rows from the seed p
 
 ## Next
 
-Module E, inventory: quantity, lot, and the three location kinds. A receipt can follow a purchase order or stand alone. Quantity cannot go below zero. The stock screen has no rupee column.
+Module F, quality: an inward inspection on a lot and a separate pre-export inspection. One result does not change the other. A certificate is not required to save an inspection.

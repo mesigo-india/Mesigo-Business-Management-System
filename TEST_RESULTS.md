@@ -4,7 +4,7 @@
 
 | Package | Result |
 | --- | --- |
-| @mesigo/backend | 19 passed |
+| @mesigo/backend | 20 passed |
 | @mesigo/frontend | 2 passed |
 
 `npm run typecheck` passed for shared, backend, and frontend.
@@ -42,6 +42,12 @@
 - Stock and back-to-back purchases both save. Back-to-back requires a sales order. One party can be buyer and supplier. The order stores no tax category.
 - A second product on the same order is refused until that policy is approved. The bill and the expense stay drafts. The journal count does not change.
 - Search by a sales order number returns that order.
+
+## Inventory
+
+- Receipts land in an own warehouse, a third-party warehouse, and a port warehouse. One receipt follows a purchase order and another stands alone.
+- An issue larger than the quantity on hand is refused. A reservation cannot exceed the free quantity.
+- The stock payload has no amount, price, or rupee field. Valuation stays `POLICY_PENDING`.
 
 ## Frontend cases
 

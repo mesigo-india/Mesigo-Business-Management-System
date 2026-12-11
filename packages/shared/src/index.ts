@@ -57,12 +57,14 @@ export const PERMISSIONS = [
   'master.write',
   'sales.read',
   'sales.write',
+  'purchase.read',
+  'purchase.write',
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
 export type RoleCode = (typeof ROLE_CODES)[number];
 
-const TRADE: Permission[] = ['company.read', 'currency.read', 'roles.read', 'policy.read', 'master.read', 'sales.read', 'sales.write'];
+const TRADE: Permission[] = ['company.read', 'currency.read', 'roles.read', 'policy.read', 'master.read', 'sales.read', 'sales.write', 'purchase.read', 'purchase.write'];
 const ACCOUNTS: Permission[] = [
   'company.read',
   'currency.read',
@@ -83,6 +85,7 @@ const ACCOUNTS: Permission[] = [
   'policy.read',
   'master.read',
   'sales.read',
+  'purchase.read',
 ];
 
 export const ROLE_GRANTS: Record<RoleCode, readonly Permission[]> = {
@@ -415,6 +418,61 @@ export const salesOrderCreateSchema = z
     currencyCode: z.string().regex(/^[A-Z]{3}$/),
     confirmationNote: z.string().min(1).max(500),
     supplyPath: z.enum(['STOCK', 'PURCHASE', 'BOTH']),
+  })
+  .strict();
+
+export const purchaseNeedSchema = z
+  .object({
+    productId: z.string().min(1),
+    gradeId: z.string().min(1).nullable().optional(),
+    quantity: qtyString,
+    unitId: z.string().min(1),
+    salesOrderId: z.string().min(1).nullable().optional(),
+    note: z.string().min(1).max(500),
+  })
+  .strict();
+
+export const supplierQuoteSchema = z
+  .object({
+    supplierPartyId: z.string().min(1),
+    productId: z.string().min(1),
+    gradeId: z.string().min(1).nullable().optional(),
+    unitId: z.string().min(1),
+    price: moneyString,
+    currencyCode: z.string().regex(/^[A-Z]{3}$/),
+    qualityNote: z.string().min(1).max(500),
+    paymentTermId: z.string().min(1),
+    customTermNote: z.string().max(300).nullable().optional(),
+  })
+  .strict();
+
+export const purchaseOrderSchema = z
+  .object({
+    path: z.enum(['BACK_TO_BACK', 'STOCK']),
+    salesOrderId: z.string().min(1).nullable().optional(),
+    supplierPartyId: z.string().min(1),
+    paymentTermId: z.string().min(1),
+    customTermNote: z.string().max(300).nullable().optional(),
+    productId: z.string().min(1),
+    gradeId: z.string().min(1).nullable().optional(),
+    quantity: qtyString,
+    unitId: z.string().min(1),
+    price: moneyString,
+    currencyCode: z.string().regex(/^[A-Z]{3}$/),
+    note: z.string().min(1).max(500),
+    extraProductIds: z.array(z.string().min(1)).max(20).optional(),
+  })
+  .strict();
+
+export const purchaseBillSchema = z.object({ purchaseOrderId: z.string().min(1), note: z.string().min(1).max(500) }).strict();
+
+export const purchaseExpenseSchema = z
+  .object({
+    purchaseBillId: z.string().min(1).nullable().optional(),
+    label: z.string().min(1).max(80),
+    amount: moneyString,
+    currencyCode: z.string().regex(/^[A-Z]{3}$/),
+    note: z.string().min(1).max(500),
   })
   .strict();
 

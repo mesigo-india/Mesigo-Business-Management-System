@@ -323,8 +323,8 @@ export class MastersService {
 
   async search(companyId: string, q: string) {
     const needle = q.trim();
-    if (!needle) return { parties: [], products: [] };
-    const [parties, products] = await Promise.all([
+    if (!needle) return { parties: [], products: [], orders: [] };
+    const [parties, products, orders] = await Promise.all([
       this.prisma.party.findMany({
         where: { companyId, active: true, name: { contains: needle, mode: 'insensitive' } },
         take: 8,
@@ -342,10 +342,16 @@ export class MastersService {
         take: 8,
         orderBy: { nameEn: 'asc' },
       }),
+      this.prisma.salesOrder.findMany({
+        where: { companyId, number: { contains: needle, mode: 'insensitive' } },
+        take: 8,
+        orderBy: { number: 'asc' },
+      }),
     ]);
     return {
       parties: parties.map((party) => ({ id: party.id, name: party.name, kind: 'party' as const })),
       products: products.map((product) => ({ id: product.id, nameEn: product.nameEn, nameGu: product.nameGu, kind: 'product' as const })),
+      orders: orders.map((order) => ({ id: order.id, number: order.number, kind: 'order' as const })),
     };
   }
 }

@@ -30,6 +30,11 @@ model Company {
   quotations    Quotation[]
   proformas     Proforma[]
   salesOrders   SalesOrder[]
+  purchaseNeeds    PurchaseNeed[]
+  supplierQuotes   SupplierQuote[]
+  purchaseOrders   PurchaseOrder[]
+  purchaseBills    PurchaseBill[]
+  purchaseExpenses PurchaseExpense[]
 }
 
 model Registration {
@@ -256,6 +261,8 @@ model Party {
   conversations  Conversation[]
   followUps      FollowUp[]
   comparisons    Comparison[]    @relation("ComparisonSupplier")
+  supplierQuotes SupplierQuote[]  @relation("QuoteSupplier")
+  purchaseOrders PurchaseOrder[]  @relation("PoSupplier")
 
   @@index([companyId, name])
 }
@@ -301,6 +308,9 @@ model Product {
   rules        DestinationRule[]
   inquiryLines InquiryLine[]
   quoteLines   QuotationLine[]
+  purchaseNeeds  PurchaseNeed[]
+  supplierQuotes SupplierQuote[]
+  purchaseOrders PurchaseOrder[]
 
   @@unique([companyId, nameEn])
 }
@@ -313,7 +323,9 @@ model Grade {
   active    Boolean @default(true)
 
   @@unique([productId, name])
-  inquiryLines InquiryLine[]
+  inquiryLines   InquiryLine[]
+  purchaseNeeds  PurchaseNeed[]
+  supplierQuotes SupplierQuote[]
 }
 
 model Variety {
@@ -336,6 +348,9 @@ model Unit {
   @@unique([companyId, name])
   inquiryLines   InquiryLine[]
   quotationLines QuotationLine[]
+  purchaseNeeds  PurchaseNeed[]
+  supplierQuotes SupplierQuote[]
+  purchaseOrders PurchaseOrder[]
 }
 
 model Pack {
@@ -365,7 +380,9 @@ model PaymentTerm {
   nameGu   String
 
   @@unique([audience, code])
-  salesOrders SalesOrder[]
+  salesOrders    SalesOrder[]
+  supplierQuotes SupplierQuote[]
+  purchaseOrders PurchaseOrder[]
 }
 
 model Incoterm {
@@ -515,6 +532,106 @@ model SalesOrder {
   confirmationNote String
   supplyPath       SupplyPath
   createdAt        DateTime   @default(now())
+  purchaseNeeds    PurchaseNeed[]
+  purchaseOrders   PurchaseOrder[]
+}
+
+enum PurchasePath {
+  BACK_TO_BACK
+  STOCK
+}
+
+model PurchaseNeed {
+  id           String      @id @default(cuid())
+  companyId    String
+  company      Company     @relation(fields: [companyId], references: [id])
+  productId    String
+  product      Product     @relation(fields: [productId], references: [id])
+  gradeId      String?
+  grade        Grade?      @relation(fields: [gradeId], references: [id])
+  quantity     Decimal     @db.Decimal(18, 3)
+  unitId       String
+  unit         Unit        @relation(fields: [unitId], references: [id])
+  salesOrderId String?
+  salesOrder   SalesOrder? @relation(fields: [salesOrderId], references: [id])
+  note         String
+  createdAt    DateTime    @default(now())
+}
+
+model SupplierQuote {
+  id              String      @id @default(cuid())
+  companyId       String
+  company         Company     @relation(fields: [companyId], references: [id])
+  supplierPartyId String
+  supplier        Party       @relation("QuoteSupplier", fields: [supplierPartyId], references: [id])
+  productId       String
+  product         Product     @relation(fields: [productId], references: [id])
+  gradeId         String?
+  grade           Grade?      @relation(fields: [gradeId], references: [id])
+  unitId          String
+  unit            Unit        @relation(fields: [unitId], references: [id])
+  price           Decimal     @db.Decimal(18, 2)
+  currencyCode    String
+  qualityNote     String
+  paymentTermId   String
+  paymentTerm     PaymentTerm @relation(fields: [paymentTermId], references: [id])
+  customTermNote  String?
+  createdAt       DateTime    @default(now())
+}
+
+model PurchaseOrder {
+  id              String       @id @default(cuid())
+  companyId       String
+  company         Company      @relation(fields: [companyId], references: [id])
+  number          String       @unique
+  path            PurchasePath
+  salesOrderId    String?
+  salesOrder      SalesOrder?  @relation(fields: [salesOrderId], references: [id])
+  supplierPartyId String
+  supplier        Party        @relation("PoSupplier", fields: [supplierPartyId], references: [id])
+  paymentTermId   String
+  paymentTerm     PaymentTerm  @relation(fields: [paymentTermId], references: [id])
+  customTermNote  String?
+  productId       String
+  product         Product      @relation(fields: [productId], references: [id])
+  gradeId         String?
+  quantity        Decimal      @db.Decimal(18, 3)
+  unitId          String
+  unit            Unit         @relation(fields: [unitId], references: [id])
+  price           Decimal      @db.Decimal(18, 2)
+  currencyCode    String
+  note            String
+  createdAt       DateTime     @default(now())
+  bills           PurchaseBill[]
+}
+
+model PurchaseBill {
+  id              String        @id @default(cuid())
+  companyId       String
+  company         Company       @relation(fields: [companyId], references: [id])
+  number          String        @unique
+  purchaseOrderId String
+  purchaseOrder   PurchaseOrder @relation(fields: [purchaseOrderId], references: [id])
+  note            String
+  status          String        @default("DRAFT")
+  journalId       String?
+  createdAt       DateTime      @default(now())
+  expenses        PurchaseExpense[]
+}
+
+model PurchaseExpense {
+  id             String        @id @default(cuid())
+  companyId      String
+  company        Company       @relation(fields: [companyId], references: [id])
+  purchaseBillId String?
+  purchaseBill   PurchaseBill? @relation(fields: [purchaseBillId], references: [id])
+  label          String
+  amount         Decimal       @db.Decimal(18, 2)
+  currencyCode   String
+  note           String
+  status         String        @default("DRAFT")
+  journalId      String?
+  createdAt      DateTime      @default(now())
 }
 
 enum SupplyPath {

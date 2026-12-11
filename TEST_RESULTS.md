@@ -4,7 +4,7 @@
 
 | Package | Result |
 | --- | --- |
-| @mesigo/backend | 18 passed |
+| @mesigo/backend | 19 passed |
 | @mesigo/frontend | 2 passed |
 
 `npm run typecheck` passed for shared, backend, and frontend.
@@ -36,6 +36,12 @@
 - An inquiry with no destination does not evaluate rules. A supplier price is stored and not converted.
 - Quotation margin is visible to admin and hidden from trade. Profit stays `POLICY_PENDING` and is not the margin figure.
 - A sales order without a proforma is refused. Stock and both supply paths can be saved. No journal is created.
+
+## Purchase
+
+- Stock and back-to-back purchases both save. Back-to-back requires a sales order. One party can be buyer and supplier. The order stores no tax category.
+- A second product on the same order is refused until that policy is approved. The bill and the expense stay drafts. The journal count does not change.
+- Search by a sales order number returns that order.
 
 ## Frontend cases
 

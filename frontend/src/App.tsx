@@ -27,6 +27,7 @@ import {
   WarehousesPage,
 } from './pages/masters';
 import { FollowUpsPage, InquiriesPage, InquiryDetailPage, OrdersPage } from './pages/sales';
+import { PurchasePage } from './pages/purchase';
 import {
   AuditPage,
   CompanyPage,
@@ -95,6 +96,7 @@ export function App() {
           <Route path="/inquiries/:id" element={<InquiryDetailPage />} />
           <Route path="/orders" element={<OrdersPage />} />
           <Route path="/follow-ups" element={<FollowUpsPage />} />
+          <Route path="/purchase" element={<PurchasePage />} />
           <Route path="/accounts" element={<AccountsPage />} />
           <Route path="/journals" element={<JournalsPage />} />
           <Route path="/journals/new" element={<JournalCreatePage />} />

@@ -8,7 +8,7 @@ A module is complete only when the schema, API, rules, and screens for that modu
 | J kernel | yes | yes | yes | API and a Chrome pass of post, reversal, and policies | Landed for manual journals only |
 | B Masters | yes | yes | yes | API | Landed |
 | C CRM / sales | yes | yes | yes | API | Landed. Documents stay draft and do not post |
-| D Purchase | no | no | no | no | Not started |
+| D Purchase | yes | yes | yes | API | Landed. One product per order. Bills and expenses stay draft |
 | E Inventory | no | no | no | no | Not started |
 | F Quality | no | no | no | no | Not started |
 | G Export | no | no | no | no | Not started |

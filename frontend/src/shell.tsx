@@ -8,7 +8,7 @@ import { useI18n } from './i18n';
 import type { MessageKey } from './i18n/messages';
 import { Button } from './ui';
 
-type Section = 'foundation' | 'masters' | 'sales' | 'accounting';
+type Section = 'foundation' | 'masters' | 'sales' | 'purchase' | 'accounting';
 type NavItem = { to: string; label: MessageKey; section: Section; permission?: string };
 
 const NAV: NavItem[] = [
@@ -35,6 +35,7 @@ const NAV: NavItem[] = [
   { to: '/inquiries', label: 'nav.inquiries', section: 'sales', permission: 'sales.read' },
   { to: '/orders', label: 'nav.orders', section: 'sales', permission: 'sales.read' },
   { to: '/follow-ups', label: 'nav.followups', section: 'sales', permission: 'sales.read' },
+  { to: '/purchase', label: 'nav.po', section: 'purchase', permission: 'purchase.read' },
   { to: '/accounts', label: 'nav.accounts', section: 'accounting', permission: 'account.read' },
   { to: '/journals', label: 'nav.journals', section: 'accounting', permission: 'journal.read' },
   { to: '/ledger', label: 'nav.ledger', section: 'accounting', permission: 'ledger.read' },
@@ -59,7 +60,7 @@ export function Shell() {
   const search = useQuery({
     queryKey: ['search', query],
     enabled: palette && query.trim().length > 0 && can('master.read'),
-    queryFn: () => api<{ parties: Array<{ id: string; name: string }>; products: Array<{ id: string; nameEn: string; nameGu: string }> }>(`/api/v1/search?q=${encodeURIComponent(query.trim())}`),
+    queryFn: () => api<{ parties: Array<{ id: string; name: string }>; products: Array<{ id: string; nameEn: string; nameGu: string }>; orders: Array<{ id: string; number: string }> }>(`/api/v1/search?q=${encodeURIComponent(query.trim())}`),
   });
 
   useEffect(() => {
@@ -110,7 +111,7 @@ export function Shell() {
         <p className="text-xs text-muted">Ahmedabad</p>
       </div>
       <nav className="flex-1 overflow-y-auto px-2 py-4">
-        {(['foundation', 'masters', 'sales', 'accounting'] as const).map((section) => (
+        {(['foundation', 'masters', 'sales', 'purchase', 'accounting'] as const).map((section) => (
           <div key={section} className="mb-4">
             {narrow ? null : <p className="px-2 pb-2 text-xs text-muted">{t(`nav.${section}` as MessageKey)}</p>}
             {items
@@ -193,6 +194,11 @@ export function Shell() {
               {search.data?.parties.map((party) => (
                 <li key={party.id}>
                   <button className="w-full rounded-control px-3 py-2 text-left hover:bg-paper" onClick={() => go(`/parties/${party.id}`)}>{party.name}</button>
+                </li>
+              ))}
+              {search.data?.orders.map((order) => (
+                <li key={order.id}>
+                  <button className="w-full rounded-control px-3 py-2 text-left hover:bg-paper" onClick={() => go('/orders')}>{order.number}</button>
                 </li>
               ))}
               {search.data?.products.map((product) => (

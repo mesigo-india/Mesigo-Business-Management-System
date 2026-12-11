@@ -50,6 +50,14 @@ import {
   SalesOrderController,
 } from './sales.controller';
 import { SalesService } from './sales.service';
+import {
+  PurchaseBillController,
+  PurchaseExpenseController,
+  PurchaseNeedController,
+  PurchaseOrderController,
+  SupplierQuoteController,
+} from './purchase.controller';
+import { PurchaseService } from './purchase.service';
 import { AuthGuard, PermissionGuard } from './guards';
 import { PdfService } from './pdf.service';
 import { PrismaService } from './prisma.service';
@@ -94,6 +102,11 @@ import { PrismaService } from './prisma.service';
     SalesOrderController,
     ConversationController,
     FollowUpController,
+    PurchaseNeedController,
+    SupplierQuoteController,
+    PurchaseOrderController,
+    PurchaseBillController,
+    PurchaseExpenseController,
   ],
   providers: [
     PrismaService,
@@ -104,6 +117,7 @@ import { PrismaService } from './prisma.service';
     PdfService,
     MastersService,
     SalesService,
+    PurchaseService,
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_GUARD, useClass: PermissionGuard },
   ],

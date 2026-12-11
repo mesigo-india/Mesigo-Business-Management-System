@@ -65,6 +65,8 @@ import { QualityService } from './quality.service';
 import { ExportService } from './export.service';
 import { ChecklistController, ChecklistLineController, DocumentRuleController } from './documents.controller';
 import { DocumentsService } from './documents.service';
+import { LogisticsController } from './logistics.controller';
+import { LogisticsService } from './logistics.service';
 import { AuthGuard, PermissionGuard } from './guards';
 import { PdfService } from './pdf.service';
 import { PrismaService } from './prisma.service';
@@ -120,6 +122,7 @@ import { PrismaService } from './prisma.service';
     DocumentRuleController,
     ChecklistController,
     ChecklistLineController,
+    LogisticsController,
   ],
   providers: [
     PrismaService,
@@ -135,6 +138,7 @@ import { PrismaService } from './prisma.service';
     QualityService,
     ExportService,
     DocumentsService,
+    LogisticsService,
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_GUARD, useClass: PermissionGuard },
   ],

@@ -4,7 +4,7 @@ Baseline file `mesigo-master-plan(2).md` was not found under the project store o
 
 Code lives at `/home/ubuntu/mesigo-erp`. It is not inside the Abson application tree. Nothing here was deployed to the VPS. ABSON source, databases, env, auth, n8n, Traefik, firewall, SSH, and existing containers were not changed.
 
-Last check: 11 December 2026, 10:34 pm IST. `npm test` — 25 passed (23 backend, 2 frontend). `npm run typecheck` passed.
+Last check: 11 December 2026, 10:36 pm IST. `npm test` — 26 passed (24 backend, 2 frontend). `npm run typecheck` passed.
 
 ## Landed
 
@@ -20,7 +20,8 @@ Last check: 11 December 2026, 10:34 pm IST. `npm test` — 25 passed (23 backend
 
 ## Not landed
 
-- Modules I and K are not started. The posting map in J is still the kernel only: invoices, bills, payments, logistics, tax, FX difference, valuation, profit, opening balances, and HSN stay `POLICY_PENDING`.
+- Module I, logistics: a job names the forwarder, CHA, and shipping line, a container, freight, and an other cost that must have a name. Tracking is a note, not a checklist line. Posting returns `POLICY_PENDING`, stores one disabled attempt, and does not create a journal.
+- Module K is not started. The posting map in J is still the kernel only: invoices, bills, payments, logistics, tax, FX difference, valuation, profit, opening balances, and HSN stay `POLICY_PENDING`.
 - Playwright is not in the repository yet.
 - Formal QA has not started.
 
@@ -30,4 +31,4 @@ The development database `mesigo` on this machine has dummy rows from the seed p
 
 ## Next
 
-Module I, logistics: forwarder, CHA, shipping line, container, and named cost lines. Tracking stays separate from the document checklist. Posting stays blocked and does not create a second ledger balance.
+Module J posting map: record a disabled intent for a commercial invoice, purchase bill, payment, logistics cost, GST, TDS, FX, valuation, profit, opening balance, financial year, and HSN. Each post stays refused and creates no journal lines.

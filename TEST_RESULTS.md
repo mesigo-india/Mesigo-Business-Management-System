@@ -4,7 +4,7 @@
 
 | Package | Result |
 | --- | --- |
-| @mesigo/backend | 23 passed |
+| @mesigo/backend | 24 passed |
 | @mesigo/frontend | 2 passed |
 
 `npm run typecheck` passed for shared, backend, and frontend.
@@ -66,6 +66,12 @@
 - A Germany shipment copies the Germany rule and not the UAE rule. Renaming the rule leaves the frozen name.
 - Adding a line, marking it not needed, and removing another line are stored. The file is saved by its original name.
 - The preview PDF embeds Noto Sans and Noto Sans Gujarati, including the Gujarati specimen મ, and does not contain a sample registration number.
+
+## Logistics
+
+- A job can name a forwarder, a CHA, a shipping line, and a container. An other cost without a name is refused.
+- A tracking note does not add a checklist line.
+- Posting twice with the same key leaves one disabled attempt, a null journal, and an unchanged journal count.
 
 ## Frontend cases
 

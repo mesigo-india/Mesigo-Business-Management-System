@@ -8,6 +8,7 @@ logs/*
 !logs/.gitkeep
 storage/*
 !storage/.gitkeep
+backend/storage/*
 backups/*
 !backups/.gitkeep
 coverage/

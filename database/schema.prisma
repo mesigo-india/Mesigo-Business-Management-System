@@ -41,6 +41,7 @@ model Company {
   shipments        Shipment[]
   inspections      Inspection[]
   documentRules    DocumentRule[]
+  logisticsJobs    LogisticsJob[]
 }
 
 model Registration {
@@ -270,6 +271,9 @@ model Party {
   supplierQuotes SupplierQuote[]  @relation("QuoteSupplier")
   purchaseOrders PurchaseOrder[]  @relation("PoSupplier")
   exportShipments Shipment[]      @relation("ShipmentExporter")
+  forwarderJobs   LogisticsJob[]   @relation("JobForwarder")
+  chaJobs         LogisticsJob[]   @relation("JobCha")
+  lineJobs        LogisticsJob[]   @relation("JobLine")
 
   @@index([companyId, name])
 }
@@ -735,6 +739,7 @@ model Shipment {
   createdAt        DateTime         @default(now())
   inspections      Inspection[]
   checklist        ChecklistLine[]
+  logistics        LogisticsJob?
 }
 
 enum ChecklistState {
@@ -777,6 +782,61 @@ model DocumentFile {
   storedName      String
   originalName    String
   createdAt       DateTime      @default(now())
+}
+
+enum LogisticsCostKind {
+  FREIGHT
+  INLAND
+  PORT
+  INSURANCE
+  OTHER
+}
+
+model LogisticsJob {
+  id                  String          @id @default(cuid())
+  companyId           String
+  company             Company         @relation(fields: [companyId], references: [id])
+  shipmentId          String          @unique
+  shipment            Shipment        @relation(fields: [shipmentId], references: [id])
+  forwarderPartyId    String?
+  forwarder           Party?          @relation("JobForwarder", fields: [forwarderPartyId], references: [id])
+  chaPartyId          String?
+  cha                 Party?          @relation("JobCha", fields: [chaPartyId], references: [id])
+  shippingLinePartyId String?
+  shippingLine        Party?          @relation("JobLine", fields: [shippingLinePartyId], references: [id])
+  containerNumber     String?
+  createdAt           DateTime        @default(now())
+  costs               LogisticsCost[]
+  tracking            TrackingNote[]
+  post                LogisticsPost?
+}
+
+model LogisticsCost {
+  id           String            @id @default(cuid())
+  jobId        String
+  job          LogisticsJob      @relation(fields: [jobId], references: [id])
+  kind         LogisticsCostKind
+  otherName    String?
+  amount       Decimal           @db.Decimal(18, 2)
+  currencyCode String
+}
+
+model TrackingNote {
+  id          String       @id @default(cuid())
+  jobId       String
+  job         LogisticsJob @relation(fields: [jobId], references: [id])
+  note        String
+  happenedOn  DateTime     @db.Date
+}
+
+model LogisticsPost {
+  id             String       @id @default(cuid())
+  jobId          String       @unique
+  job            LogisticsJob @relation(fields: [jobId], references: [id])
+  idempotencyKey String       @unique
+  status         String       @default("DISABLED")
+  journalId      String?
+  createdAt      DateTime     @default(now())
 }
 
 model Inspection {

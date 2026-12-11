@@ -32,6 +32,7 @@ import { StockPage } from './pages/stock';
 import { InspectionsPage } from './pages/quality';
 import { ShipmentsPage } from './pages/export';
 import { DocumentsPage } from './pages/documents';
+import { LogisticsPage } from './pages/logistics';
 import {
   AuditPage,
   CompanyPage,
@@ -105,6 +106,7 @@ export function App() {
           <Route path="/inspections" element={<InspectionsPage />} />
           <Route path="/shipments" element={<ShipmentsPage />} />
           <Route path="/documents" element={<DocumentsPage />} />
+          <Route path="/logistics" element={<LogisticsPage />} />
           <Route path="/accounts" element={<AccountsPage />} />
           <Route path="/journals" element={<JournalsPage />} />
           <Route path="/journals/new" element={<JournalCreatePage />} />

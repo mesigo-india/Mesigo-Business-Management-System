@@ -40,6 +40,7 @@ const text = {
   'nav.export': ['નિકાસ', 'Export'],
   'nav.shipments': ['શિપમેન્ટ', 'Shipments'],
   'nav.documents': ['દસ્તાવેજ', 'Documents'],
+  'nav.logistics': ['લોજિસ્ટિક્સ', 'Logistics'],
   'nav.needs': ['જરૂર', 'Needs'],
   'nav.po': ['ખરીદ ઓર્ડર', 'Purchase order'],
   'sales.marginHidden': ['માર્જિન આ ભૂમિકાને દેખાતું નથી.', 'Margin is hidden for this role.'],

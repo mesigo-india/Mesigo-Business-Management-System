@@ -67,12 +67,14 @@ export const PERMISSIONS = [
   'export.write',
   'documents.read',
   'documents.write',
+  'logistics.read',
+  'logistics.write',
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
 export type RoleCode = (typeof ROLE_CODES)[number];
 
-const TRADE: Permission[] = ['company.read', 'currency.read', 'roles.read', 'policy.read', 'master.read', 'sales.read', 'sales.write', 'purchase.read', 'purchase.write', 'inventory.read', 'inventory.write', 'quality.read', 'quality.write', 'export.read', 'export.write', 'documents.read', 'documents.write'];
+const TRADE: Permission[] = ['company.read', 'currency.read', 'roles.read', 'policy.read', 'master.read', 'sales.read', 'sales.write', 'purchase.read', 'purchase.write', 'inventory.read', 'inventory.write', 'quality.read', 'quality.write', 'export.read', 'export.write', 'documents.read', 'documents.write', 'logistics.read', 'logistics.write'];
 const ACCOUNTS: Permission[] = [
   'company.read',
   'currency.read',
@@ -98,6 +100,7 @@ const ACCOUNTS: Permission[] = [
   'quality.read',
   'export.read',
   'documents.read',
+  'logistics.read',
 ];
 
 export const ROLE_GRANTS: Record<RoleCode, readonly Permission[]> = {
@@ -479,6 +482,34 @@ export const purchaseOrderSchema = z
 export const purchaseBillSchema = z.object({ purchaseOrderId: z.string().min(1), note: z.string().min(1).max(500) }).strict();
 
 export const shipmentCreateSchema = z.object({ salesOrderId: z.string().min(1) }).strict();
+
+export const logisticsJobSchema = z
+  .object({
+    shipmentId: z.string().min(1),
+    forwarderPartyId: z.string().min(1).nullable().optional(),
+    chaPartyId: z.string().min(1).nullable().optional(),
+    shippingLinePartyId: z.string().min(1).nullable().optional(),
+    containerNumber: z.string().min(1).max(40).nullable().optional(),
+  })
+  .strict();
+
+export const logisticsCostSchema = z
+  .object({
+    kind: z.enum(['FREIGHT', 'INLAND', 'PORT', 'INSURANCE', 'OTHER']),
+    otherName: z.string().min(1).max(80).nullable().optional(),
+    amount: moneyString,
+    currencyCode: z.string().regex(/^[A-Z]{3}$/),
+  })
+  .strict();
+
+export const trackingSchema = z
+  .object({
+    note: z.string().min(1).max(500),
+    happenedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  })
+  .strict();
+
+export const logisticsPostSchema = z.object({ idempotencyKey: z.string().min(8).max(80) }).strict();
 
 export const documentRuleSchema = z
   .object({

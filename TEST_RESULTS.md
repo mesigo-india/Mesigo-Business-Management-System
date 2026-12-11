@@ -4,7 +4,7 @@
 
 | Package | Result |
 | --- | --- |
-| @mesigo/backend | 22 passed |
+| @mesigo/backend | 23 passed |
 | @mesigo/frontend | 2 passed |
 
 `npm run typecheck` passed for shared, backend, and frontend.
@@ -59,6 +59,13 @@
 - A shipment for a UAE buyer starts with no GST choice. The Incoterm is copied from the sales order and the exporter is MESIGO.
 - Both `LUT_WITHOUT_IGST` and `IGST_PAYABLE` save with a null rate and a null amount.
 - Naming a special exporter and posting returns `POLICY_PENDING`. The journal count does not change.
+
+## Documents
+
+- A shipment created before any rule keeps an empty checklist after rules are added.
+- A Germany shipment copies the Germany rule and not the UAE rule. Renaming the rule leaves the frozen name.
+- Adding a line, marking it not needed, and removing another line are stored. The file is saved by its original name.
+- The preview PDF embeds Noto Sans and Noto Sans Gujarati, including the Gujarati specimen મ, and does not contain a sample registration number.
 
 ## Frontend cases
 

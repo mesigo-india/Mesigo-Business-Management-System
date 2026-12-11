@@ -8,7 +8,7 @@ import { useI18n } from './i18n';
 import type { MessageKey } from './i18n/messages';
 import { Button } from './ui';
 
-type Section = 'foundation' | 'masters' | 'sales' | 'purchase' | 'inventory' | 'quality' | 'export' | 'accounting';
+type Section = 'foundation' | 'masters' | 'sales' | 'purchase' | 'inventory' | 'quality' | 'export' | 'documents' | 'accounting';
 type NavItem = { to: string; label: MessageKey; section: Section; permission?: string };
 
 const NAV: NavItem[] = [
@@ -39,6 +39,7 @@ const NAV: NavItem[] = [
   { to: '/stock', label: 'nav.stock', section: 'inventory', permission: 'inventory.read' },
   { to: '/inspections', label: 'nav.inspections', section: 'quality', permission: 'quality.read' },
   { to: '/shipments', label: 'nav.shipments', section: 'export', permission: 'export.read' },
+  { to: '/documents', label: 'nav.documents', section: 'documents', permission: 'documents.read' },
   { to: '/accounts', label: 'nav.accounts', section: 'accounting', permission: 'account.read' },
   { to: '/journals', label: 'nav.journals', section: 'accounting', permission: 'journal.read' },
   { to: '/ledger', label: 'nav.ledger', section: 'accounting', permission: 'ledger.read' },
@@ -114,7 +115,7 @@ export function Shell() {
         <p className="text-xs text-muted">Ahmedabad</p>
       </div>
       <nav className="flex-1 overflow-y-auto px-2 py-4">
-        {(['foundation', 'masters', 'sales', 'purchase', 'inventory', 'quality', 'export', 'accounting'] as const).map((section) => (
+        {(['foundation', 'masters', 'sales', 'purchase', 'inventory', 'quality', 'export', 'documents', 'accounting'] as const).map((section) => (
           <div key={section} className="mb-4">
             {narrow ? null : <p className="px-2 pb-2 text-xs text-muted">{t(`nav.${section}` as MessageKey)}</p>}
             {items

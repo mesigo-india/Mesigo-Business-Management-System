@@ -12,7 +12,7 @@ A module is complete only when the schema, API, rules, and screens for that modu
 | E Inventory | yes | yes | yes | API | Landed. Quantity only. No rupee column |
 | F Quality | yes | yes | yes | API | Landed. Inward and pre-export stay separate |
 | G Export | yes | yes | yes | API | Landed. GST choice is a name. Special exporter does not post |
-| H Documents | no | no | no | no | Not started. English company profile PDF exists under A |
+| H Documents | yes | yes | yes | API | Landed. Checklist freezes. Gujarati font embedded |
 | I Logistics | no | no | no | no | Not started |
 | J posting map | policies and journal kinds exist | every unapproved post returns 409 | policies page, no approve control | API refuses each policy key | Disabled on purpose. Not a finished posting module |
 | K Reports | no | no | no | no | Not started. Trial balance is part of the J kernel |

@@ -40,6 +40,7 @@ model Company {
   reservations     Reservation[]
   shipments        Shipment[]
   inspections      Inspection[]
+  documentRules    DocumentRule[]
 }
 
 model Registration {
@@ -318,6 +319,7 @@ model Product {
   supplierQuotes SupplierQuote[]
   purchaseOrders PurchaseOrder[]
   lots           Lot[]
+  documentRules  DocumentRule[]
 
   @@unique([companyId, nameEn])
 }
@@ -410,7 +412,8 @@ model Country {
   active      Boolean           @default(true)
   addresses   PartyAddress[]
   rules       DestinationRule[]
-  inquiries   Inquiry[]
+  inquiries     Inquiry[]
+  documentRules DocumentRule[]
 }
 
 model DestinationRule {
@@ -729,8 +732,51 @@ model Shipment {
   exporter         Party?       @relation("ShipmentExporter", fields: [exporterPartyId], references: [id])
   incotermCode     String?
   gstChoice        GstChoice?
-  createdAt        DateTime     @default(now())
+  createdAt        DateTime         @default(now())
   inspections      Inspection[]
+  checklist        ChecklistLine[]
+}
+
+enum ChecklistState {
+  REQUIRED
+  RECEIVED
+  NOT_NEEDED
+  REMOVED
+}
+
+model DocumentRule {
+  id        String   @id @default(cuid())
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id])
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id])
+  countryId String?
+  country   Country? @relation(fields: [countryId], references: [id])
+  name      String
+  required  Boolean  @default(true)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model ChecklistLine {
+  id         String         @id @default(cuid())
+  shipmentId String
+  shipment   Shipment       @relation(fields: [shipmentId], references: [id])
+  name       String
+  required   Boolean
+  state      ChecklistState @default(REQUIRED)
+  reference  String?
+  createdAt  DateTime       @default(now())
+  files      DocumentFile[]
+}
+
+model DocumentFile {
+  id              String        @id @default(cuid())
+  checklistLineId String
+  checklistLine   ChecklistLine @relation(fields: [checklistLineId], references: [id])
+  storedName      String
+  originalName    String
+  createdAt       DateTime      @default(now())
 }
 
 model Inspection {

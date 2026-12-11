@@ -63,6 +63,8 @@ import { InventoryService } from './inventory.service';
 import { InspectionController, ShipmentController } from './quality.controller';
 import { QualityService } from './quality.service';
 import { ExportService } from './export.service';
+import { ChecklistController, ChecklistLineController, DocumentRuleController } from './documents.controller';
+import { DocumentsService } from './documents.service';
 import { AuthGuard, PermissionGuard } from './guards';
 import { PdfService } from './pdf.service';
 import { PrismaService } from './prisma.service';
@@ -115,6 +117,9 @@ import { PrismaService } from './prisma.service';
     StockController,
     ShipmentController,
     InspectionController,
+    DocumentRuleController,
+    ChecklistController,
+    ChecklistLineController,
   ],
   providers: [
     PrismaService,
@@ -129,6 +134,7 @@ import { PrismaService } from './prisma.service';
     InventoryService,
     QualityService,
     ExportService,
+    DocumentsService,
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_GUARD, useClass: PermissionGuard },
   ],

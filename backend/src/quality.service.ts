@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { AuditService } from './audit.service';
+import { DocumentsService } from './documents.service';
 import { AppError } from './errors';
 import { allocateNumber } from './numbers';
 import { PrismaService } from './prisma.service';
@@ -10,6 +11,7 @@ export class QualityService {
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(DocumentsService) private readonly documents: DocumentsService,
   ) {}
 
   async shipments(companyId: string) {
@@ -34,7 +36,9 @@ export class QualityService {
     if (!order) throw new AppError(404, 'NOT_FOUND', 'Sales order મળ્યો નથી.', 'That sales order was not found.');
     const created = await this.prisma.$transaction(async (tx) => {
       const number = await allocateNumber(tx, 'shipment');
-      return tx.shipment.create({ data: { companyId: actor.companyId, number, salesOrderId: order.id, incotermCode: order.incotermCode, exporterPartyId: null, gstChoice: null } });
+      const created = await tx.shipment.create({ data: { companyId: actor.companyId, number, salesOrderId: order.id, incotermCode: order.incotermCode, exporterPartyId: null, gstChoice: null } });
+      await this.documents.freeze(tx, actor.companyId, created.id, order.id);
+      return created;
     });
     await this.audit.append(this.prisma, { actorId: actor.id, action: 'shipment.create', entityType: 'shipment', entityId: created.id, summary: created.number });
     return {

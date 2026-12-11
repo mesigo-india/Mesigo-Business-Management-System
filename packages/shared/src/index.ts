@@ -65,12 +65,14 @@ export const PERMISSIONS = [
   'quality.write',
   'export.read',
   'export.write',
+  'documents.read',
+  'documents.write',
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
 export type RoleCode = (typeof ROLE_CODES)[number];
 
-const TRADE: Permission[] = ['company.read', 'currency.read', 'roles.read', 'policy.read', 'master.read', 'sales.read', 'sales.write', 'purchase.read', 'purchase.write', 'inventory.read', 'inventory.write', 'quality.read', 'quality.write', 'export.read', 'export.write'];
+const TRADE: Permission[] = ['company.read', 'currency.read', 'roles.read', 'policy.read', 'master.read', 'sales.read', 'sales.write', 'purchase.read', 'purchase.write', 'inventory.read', 'inventory.write', 'quality.read', 'quality.write', 'export.read', 'export.write', 'documents.read', 'documents.write'];
 const ACCOUNTS: Permission[] = [
   'company.read',
   'currency.read',
@@ -95,6 +97,7 @@ const ACCOUNTS: Permission[] = [
   'inventory.read',
   'quality.read',
   'export.read',
+  'documents.read',
 ];
 
 export const ROLE_GRANTS: Record<RoleCode, readonly Permission[]> = {
@@ -476,6 +479,26 @@ export const purchaseOrderSchema = z
 export const purchaseBillSchema = z.object({ purchaseOrderId: z.string().min(1), note: z.string().min(1).max(500) }).strict();
 
 export const shipmentCreateSchema = z.object({ salesOrderId: z.string().min(1) }).strict();
+
+export const documentRuleSchema = z
+  .object({
+    name: z.string().min(1).max(120),
+    productId: z.string().min(1).nullable().optional(),
+    countryId: z.string().min(1).nullable().optional(),
+    required: z.boolean(),
+  })
+  .strict();
+
+export const ruleRenameSchema = z.object({ name: z.string().min(1).max(120) }).strict();
+
+export const checklistAddSchema = z.object({ name: z.string().min(1).max(120), required: z.boolean() }).strict();
+
+export const fileUploadSchema = z
+  .object({
+    filename: z.string().min(1).max(120),
+    contentBase64: z.string().min(1).max(2_000_000),
+  })
+  .strict();
 
 export const shipmentPatchSchema = z
   .object({

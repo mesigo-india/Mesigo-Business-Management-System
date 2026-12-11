@@ -4,7 +4,7 @@ Baseline file `mesigo-master-plan(2).md` was not found under the project store o
 
 Code lives at `/home/ubuntu/mesigo-erp`. It is not inside the Abson application tree. Nothing here was deployed to the VPS. ABSON source, databases, env, auth, n8n, Traefik, firewall, SSH, and existing containers were not changed.
 
-Last check: 11 December 2026, 10:36 pm IST. `npm test` — 26 passed (24 backend, 2 frontend). `npm run typecheck` passed.
+Last check: 11 December 2026, 10:38 pm IST. `npm test` — 27 passed (25 backend, 2 frontend). `npm run typecheck` passed.
 
 ## Landed
 
@@ -21,7 +21,8 @@ Last check: 11 December 2026, 10:36 pm IST. `npm test` — 26 passed (24 backend
 ## Not landed
 
 - Module I, logistics: a job names the forwarder, CHA, and shipping line, a container, freight, and an other cost that must have a name. Tracking is a note, not a checklist line. Posting returns `POLICY_PENDING`, stores one disabled attempt, and does not create a journal.
-- Module K is not started. The posting map in J is still the kernel only: invoices, bills, payments, logistics, tax, FX difference, valuation, profit, opening balances, and HSN stay `POLICY_PENDING`.
+- Module J posting map: a disabled intent can be recorded for a commercial invoice, a purchase bill, a payment, a logistics cost, GST, TDS, FX, valuation, profit, an opening balance, the financial year, and HSN. Repeating the same key does not add a second row. No journal line is created.
+- Module K is not started.
 - Playwright is not in the repository yet.
 - Formal QA has not started.
 
@@ -31,4 +32,4 @@ The development database `mesigo` on this machine has dummy rows from the seed p
 
 ## Next
 
-Module J posting map: record a disabled intent for a commercial invoice, purchase bill, payment, logistics cost, GST, TDS, FX, valuation, profit, opening balance, financial year, and HSN. Each post stays refused and creates no journal lines.
+Module K, reports: profit and loss, balance sheet, and cash flow read posted journal lines. Order profit stays `POLICY_PENDING` and the quotation margin stays separate. Stock quantity has no rupee column. A reversal changes the figures.

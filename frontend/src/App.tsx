@@ -32,6 +32,7 @@ import { StockPage } from './pages/stock';
 import { InspectionsPage } from './pages/quality';
 import { ShipmentsPage } from './pages/export';
 import { DocumentsPage } from './pages/documents';
+import { PostingPage } from './pages/posting';
 import { LogisticsPage } from './pages/logistics';
 import {
   AuditPage,
@@ -115,6 +116,7 @@ export function App() {
           <Route path="/bank" element={<BankPage />} />
           <Route path="/fx" element={<FxPage />} />
           <Route path="/policies" element={<PoliciesPage />} />
+          <Route path="/posting" element={<PostingPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

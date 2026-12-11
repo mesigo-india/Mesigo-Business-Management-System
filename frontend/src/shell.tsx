@@ -47,6 +47,7 @@ const NAV: NavItem[] = [
   { to: '/bank', label: 'nav.bank', section: 'accounting', permission: 'bank.read' },
   { to: '/fx', label: 'nav.fx', section: 'accounting', permission: 'fx.read' },
   { to: '/policies', label: 'nav.policies', section: 'accounting', permission: 'policy.read' },
+  { to: '/posting', label: 'nav.posting', section: 'accounting', permission: 'journal.read' },
 ];
 
 export function Shell() {

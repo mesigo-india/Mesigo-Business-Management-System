@@ -4,7 +4,7 @@
 
 | Package | Result |
 | --- | --- |
-| @mesigo/backend | 24 passed |
+| @mesigo/backend | 25 passed |
 | @mesigo/frontend | 2 passed |
 
 `npm run typecheck` passed for shared, backend, and frontend.
@@ -72,6 +72,11 @@
 - A job can name a forwarder, a CHA, a shipping line, and a container. An other cost without a name is refused.
 - A tracking note does not add a checklist line.
 - Posting twice with the same key leaves one disabled attempt, a null journal, and an unchanged journal count.
+
+## Posting map
+
+- Each of the twelve commercial kinds returns `POLICY_PENDING`.
+- A repeated key does not create a second intent. Every intent stays `DISABLED` with a null journal. The journal line count does not change.
 
 ## Frontend cases
 

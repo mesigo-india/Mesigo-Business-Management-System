@@ -42,6 +42,7 @@ model Company {
   inspections      Inspection[]
   documentRules    DocumentRule[]
   logisticsJobs    LogisticsJob[]
+  postingIntents   PostingIntent[]
 }
 
 model Registration {
@@ -837,6 +838,34 @@ model LogisticsPost {
   status         String       @default("DISABLED")
   journalId      String?
   createdAt      DateTime     @default(now())
+}
+
+enum PostingIntentKind {
+  SALE_INVOICE
+  PURCHASE_BILL
+  PAYMENT
+  LOGISTICS_COST
+  GST
+  TDS
+  FX
+  VALUATION
+  PROFIT
+  OPENING
+  FY
+  HSN
+}
+
+model PostingIntent {
+  id             String            @id @default(cuid())
+  companyId      String
+  company        Company           @relation(fields: [companyId], references: [id])
+  kind           PostingIntentKind
+  sourceType     String
+  sourceId       String
+  status         String            @default("DISABLED")
+  journalId      String?
+  idempotencyKey String            @unique
+  createdAt      DateTime          @default(now())
 }
 
 model Inspection {

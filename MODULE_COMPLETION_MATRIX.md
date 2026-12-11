@@ -14,7 +14,7 @@ A module is complete only when the schema, API, rules, and screens for that modu
 | G Export | yes | yes | yes | API | Landed. GST choice is a name. Special exporter does not post |
 | H Documents | yes | yes | yes | API | Landed. Checklist freezes. Gujarati font embedded |
 | I Logistics | yes | yes | yes | API | Landed. Posting stays blocked and does not double-write |
-| J posting map | policies and journal kinds exist | every unapproved post returns 409 | policies page, no approve control | API refuses each policy key | Disabled on purpose. Not a finished posting module |
+| J posting map | yes | yes | yes | API | Disabled on purpose. Intents stay unposted |
 | K Reports | no | no | no | no | Not started. Trial balance is part of the J kernel |
 | L Channels | — | — | — | — | Out of scope |
 

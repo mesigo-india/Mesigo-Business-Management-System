@@ -511,6 +511,30 @@ export const trackingSchema = z
 
 export const logisticsPostSchema = z.object({ idempotencyKey: z.string().min(8).max(80) }).strict();
 
+export const POSTING_INTENT_KINDS = [
+  'SALE_INVOICE',
+  'PURCHASE_BILL',
+  'PAYMENT',
+  'LOGISTICS_COST',
+  'GST',
+  'TDS',
+  'FX',
+  'VALUATION',
+  'PROFIT',
+  'OPENING',
+  'FY',
+  'HSN',
+] as const;
+
+export const postingIntentSchema = z
+  .object({
+    kind: z.enum(POSTING_INTENT_KINDS),
+    sourceType: z.string().min(1).max(40),
+    sourceId: z.string().min(1),
+    idempotencyKey: z.string().min(8).max(80),
+  })
+  .strict();
+
 export const documentRuleSchema = z
   .object({
     name: z.string().min(1).max(120),

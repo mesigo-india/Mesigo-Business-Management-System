@@ -12,6 +12,8 @@ backend/storage/*
 backups/*
 !backups/.gitkeep
 coverage/
+test-results/
+playwright-report/
 .DS_Store
 frontend/tsconfig.tsbuildinfo
 *.tsbuildinfo

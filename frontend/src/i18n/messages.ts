@@ -16,6 +16,7 @@ const text = {
   'nav.fx': ['દર નોંધ', 'Rate note'],
   'nav.policies': ['નીતિ', 'Policies'],
   'nav.posting': ['પોસ્ટિંગ', 'Posting'],
+  'nav.reports': ['અહેવાલ', 'Reports'],
   'nav.foundation': ['પાયો', 'Foundation'],
   'nav.masters': ['માસ્ટર', 'Masters'],
   'nav.parties': ['પક્ષ', 'Parties'],

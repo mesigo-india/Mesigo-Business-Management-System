@@ -69,6 +69,8 @@ import { LogisticsController } from './logistics.controller';
 import { LogisticsService } from './logistics.service';
 import { PostingIntentController } from './posting-map.controller';
 import { PostingMapService } from './posting-map.service';
+import { ReportsController } from './reports.controller';
+import { ReportsService } from './reports.service';
 import { AuthGuard, PermissionGuard } from './guards';
 import { PdfService } from './pdf.service';
 import { PrismaService } from './prisma.service';
@@ -126,6 +128,7 @@ import { PrismaService } from './prisma.service';
     ChecklistLineController,
     LogisticsController,
     PostingIntentController,
+    ReportsController,
   ],
   providers: [
     PrismaService,
@@ -143,6 +146,7 @@ import { PrismaService } from './prisma.service';
     DocumentsService,
     LogisticsService,
     PostingMapService,
+    ReportsService,
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_GUARD, useClass: PermissionGuard },
   ],

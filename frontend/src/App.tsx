@@ -33,6 +33,7 @@ import { InspectionsPage } from './pages/quality';
 import { ShipmentsPage } from './pages/export';
 import { DocumentsPage } from './pages/documents';
 import { PostingPage } from './pages/posting';
+import { ReportsPage } from './pages/reports';
 import { LogisticsPage } from './pages/logistics';
 import {
   AuditPage,
@@ -117,6 +118,7 @@ export function App() {
           <Route path="/fx" element={<FxPage />} />
           <Route path="/policies" element={<PoliciesPage />} />
           <Route path="/posting" element={<PostingPage />} />
+          <Route path="/reports" element={<ReportsPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

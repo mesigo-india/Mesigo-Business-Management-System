@@ -4,7 +4,7 @@ Baseline file `mesigo-master-plan(2).md` was not found under the project store o
 
 Code lives at `/home/ubuntu/mesigo-erp`. It is not inside the Abson application tree. Nothing here was deployed to the VPS. ABSON source, databases, env, auth, n8n, Traefik, firewall, SSH, and existing containers were not changed.
 
-Last check: 11 December 2026, 10:38 pm IST. `npm test` — 27 passed (25 backend, 2 frontend). `npm run typecheck` passed.
+Last check: 11 December 2026, 10:41 pm IST. `npm test` — 28 passed (26 backend, 2 frontend). `npm run typecheck` passed. `npm run test:e2e` — 1 passed. That smoke is not part of `npm test` and is not the formal QA pass.
 
 ## Landed
 
@@ -17,14 +17,14 @@ Last check: 11 December 2026, 10:38 pm IST. `npm test` — 27 passed (25 backend
 - Module F, quality: an inward inspection is stored on a lot and a pre-export inspection is stored on a shipment. A later retest is a new row. A certificate is not required. One pass does not pass the other.
 - Module G, export: a shipment copies the sales-order Incoterm. The exporter starts as MESIGO and can be changed to a party. Both GST names can be stored. The rate and the amount stay empty, and a foreign buyer does not choose the treatment. Posting a special exporter stays blocked.
 - Module H, documents: a shipment with no rules keeps an empty checklist. A later rule does not fill that old list. A new shipment copies the matching rule, and renaming the rule leaves the copy as it was. Add, not-needed, and remove are audited. The English preview and the company profile embed Noto Sans and Noto Sans Gujarati. Registration numbers are not printed.
+- Module I, logistics: a job names the forwarder, CHA, and shipping line, a container, freight, and an other cost that must have a name. Tracking is a note, not a checklist line. Posting returns `POLICY_PENDING`, stores one disabled attempt, and does not create a journal.
+- Module J posting map: a disabled intent can be recorded for a commercial invoice, a purchase bill, a payment, a logistics cost, GST, TDS, FX, valuation, profit, an opening balance, the financial year, and HSN. Repeating the same key does not add a second row. No journal line is created.
+- Module K, reports: profit and loss, the balance sheet, and cash flow read posted journal lines. A reversal changes those figures. Receivables and payables ignore drafts. Order profit stays `POLICY_PENDING` while the quotation margin stays separate and hidden from trade. The stock report is quantity only.
+- Playwright is set up at `e2e/` and uses the system Chrome. `npm run test:e2e` is separate from `npm test`.
 
 ## Not landed
 
-- Module I, logistics: a job names the forwarder, CHA, and shipping line, a container, freight, and an other cost that must have a name. Tracking is a note, not a checklist line. Posting returns `POLICY_PENDING`, stores one disabled attempt, and does not create a journal.
-- Module J posting map: a disabled intent can be recorded for a commercial invoice, a purchase bill, a payment, a logistics cost, GST, TDS, FX, valuation, profit, an opening balance, the financial year, and HSN. Repeating the same key does not add a second row. No journal line is created.
-- Module K is not started.
-- Playwright is not in the repository yet.
-- Formal QA has not started.
+- Formal QA has not started. `FINAL_QA_REPORT.md` stays empty until that pass.
 
 ## Local data
 
@@ -32,4 +32,4 @@ The development database `mesigo` on this machine has dummy rows from the seed p
 
 ## Next
 
-Module K, reports: profit and loss, balance sheet, and cash flow read posted journal lines. Order profit stays `POLICY_PENDING` and the quotation margin stays separate. Stock quantity has no rupee column. A reversal changes the figures.
+Formal QA across A–K. `FINAL_QA_REPORT.md` stays empty until that pass. Nothing in this repository is deployed.

@@ -4,7 +4,7 @@
 
 | Package | Result |
 | --- | --- |
-| @mesigo/backend | 25 passed |
+| @mesigo/backend | 26 passed |
 | @mesigo/frontend | 2 passed |
 
 `npm run typecheck` passed for shared, backend, and frontend.
@@ -77,6 +77,17 @@
 
 - Each of the twelve commercial kinds returns `POLICY_PENDING`.
 - A repeated key does not create a second intent. Every intent stays `DISABLED` with a null journal. The journal line count does not change.
+
+## Reports
+
+- A posted expense of 100.00 and a cash credit of 100.00 appear on the profit and loss, the balance sheet, and the cash flow. Profit stays `POLICY_PENDING`. A draft receivable and payable do not.
+- After reversal the expense and the cash movement are 0.00.
+- The stock report shows quantity and no amount, price, or rupee field.
+- Order profit stays `POLICY_PENDING`. The quotation margin is visible to admin and hidden from trade.
+
+## Browser smoke
+
+`npm run test:e2e` passed once on 11 December 2026, 10:41 pm IST: a Gujarati login reached the shell. This is not the formal QA pass.
 
 ## Frontend cases
 

@@ -15,7 +15,7 @@ A module is complete only when the schema, API, rules, and screens for that modu
 | H Documents | yes | yes | yes | API | Landed. Checklist freezes. Gujarati font embedded |
 | I Logistics | yes | yes | yes | API | Landed. Posting stays blocked and does not double-write |
 | J posting map | yes | yes | yes | API | Disabled on purpose. Intents stay unposted |
-| K Reports | no | no | no | no | Not started. Trial balance is part of the J kernel |
+| K Reports | read-only | yes | yes | API | Landed. Profit stays pending. Stock has no rupees |
 | L Channels | — | — | — | — | Out of scope |
 
-Empty registration values do not block reading the company. That rule is tested. An inquiry document does not exist yet, so the "inquiry continues while registrations are empty" path is not exercised.
+Empty registration values do not block reading the company. That rule is tested. An inquiry can be saved without a destination, and destination rules are not evaluated in that case.
